@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Street Light Timer & LDR Contactor Wiring</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .back-link, .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lang-btn { color: var(--text); border-color: var(--accent); }
+    .back-link:hover { border-color: var(--accent); }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    header h1 { font-size: 1.3rem; color: var(--accent); margin-bottom: 4px; }
+    header p { font-size: 0.88rem; color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .tab-btn.active { background: var(--accent-dark); border-color: var(--accent); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.05rem; color: #7dd3fc; margin-bottom: 10px; }
+
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #334155;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.active-mode { background: #0284c7; border-color: #38bdf8; }
+
+    .light-badge {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .lights-on { background: rgba(245,158,11,0.22); color: #fbbf24; border: 1px solid #f59e0b; }
+    .lights-off { background: rgba(100,116,139,0.2); color: #cbd5e1; border: 1px solid #64748b; }
+
+    .svg-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    svg { width: 100%; height: auto; min-width: 700px; display: block; }
+
+    .notes { padding-left: 18px; font-size: 0.88rem; color: #cbd5e1; }
+    .notes li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html" id="backLink">← Back to All Circuits (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
+    </div>
+
+    <header>
+      <h1 id="mainTitle">Street Light Timer &amp; LDR Contactor Wiring</h1>
+      <p id="subTitle">Dusk-to-Dawn Photocell (LDR) &amp; Digital Timer Control Driving a Power Contactor for Compound / Street Lights</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab1Btn" onclick="showTab('ldrSim', this)">1. Day/Night Simulator &amp; Wiring</button>
+      <button class="tab-btn" id="tab2Btn" onclick="showTab('ldrTips', this)">2. Field &amp; Society Panel Tips</button>
+    </div>
+
+    <div id="tab-ldrSim" class="section active">
+      <div class="card">
+        <h2 id="simHeading">Interactive Ambient Light &amp; Mode Simulator</h2>
+        <p id="simDesc" style="font-size:0.86rem; color:var(--muted);">
+          <strong>Daylight</strong>, <strong>Dusk / Night</strong>, ya <strong>Force ON / OFF</strong> par click karke dekhein ki timer/LDR contactor ke zariye lights kaise chalata hai.
+        </p>
+
+        <div class="sim-bar">
+          <button class="btn active-mode" id="btnDay" onclick="setCondition('day')">☀ Daylight</button>
+          <button class="btn" id="btnNight" onclick="setCondition('night')">🌙 Dusk / Night</button>
+          <button class="btn" id="btnForceOn" onclick="setCondition('on')">Force ON</button>
+          <button class="btn" id="btnForceOff" onclick="setCondition('off')">Force OFF</button>
+          <span class="light-badge lights-off" id="lightBadge">STREET LIGHTS: OFF</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 900 350">
+            <rect x="25" y="35" width="130" height="80" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="90" y="60" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">230V AC MAINS</text>
+            <text x="90" y="82" fill="#ef4444" font-size="11" font-weight="bold" text-anchor="middle">Phase (L) → MCB</text>
+            <text x="90" y="102" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Neutral (N)</text>
+
+            <rect x="215" y="30" width="215" height="150" rx="10" fill="#172033" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="322" y="54" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">TIMER / LDR CONTROLLER</text>
+            <text x="322" y="76" fill="#cbd5e1" font-size="10" text-anchor="middle" id="svgCtrlSub">Photocell Sensor / Clock Relay</text>
+            <text x="240" y="112" fill="#f59e0b" font-size="11" font-weight="bold">COM</text>
+            <text x="240" y="145" fill="#22c55e" font-size="11" font-weight="bold">NO</text>
+            <line x1="270" y1="108" x2="335" y2="108" stroke="#f59e0b" stroke-width="2"/>
+            <line x1="335" y1="108" x2="375" y2="138" stroke="#22c55e" stroke-width="2.5"/>
+            <line x1="270" y1="141" x2="375" y2="141" stroke="#22c55e" stroke-width="2"/>
+
+            <polyline points="155,78 185,78 185,108 215,108" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+
+            <rect x="495" y="30" width="165" height="150" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="577" y="54" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">LIGHT CONTACTOR</text>
+            <text x="577" y="85" fill="#f8fafc" font-size="11" text-anchor="middle">Coil A1 (from NO)</text>
+            <text x="577" y="112" fill="#38bdf8" font-size="11" text-anchor="middle">Coil A2 (Neutral)</text>
+            <text x="577" y="150" fill="#fbbf24" font-size="10" text-anchor="middle" id="svgContSub">Switched Phase to Lamps</text>
+
+            <polyline id="coilLink" points="430,141 462,141 462,82 495,82" fill="none" stroke="#64748b" stroke-width="3"/>
+
+            <polyline points="155,102 175,102 175,215 760,215 760,130" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            <line x1="462" y1="108" x2="495" y2="108" stroke="#38bdf8" stroke-width="2"/>
+
+            <rect x="705" y="35" width="165" height="95" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="787" y="68" fill="#cbd5e1" font-size="12" font-weight="bold" text-anchor="middle" id="lampTitle">STREET / COMPOUND</text>
+            <text id="lampState" x="787" y="92" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle">LIGHTS OFF</text>
+
+            <line id="lampFeed" x1="660" y1="75" x2="705" y2="75" stroke="#64748b" stroke-width="3"/>
+
+            <rect x="25" y="245" width="845" height="82" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="270" fill="#7dd3fc" font-size="11" font-weight="bold" id="svgTipTitle">PRACTICAL WIRING TIP:</text>
+            <text x="40" y="292" fill="#e2e8f0" font-size="11" id="svgTip1">• Zyada street/compound light load ko seedha chhote timer/LDR contact par na dalen—hamesha contactor aur MCB ke saath lagayein.</text>
+            <text x="40" y="312" fill="#e2e8f0" font-size="11" id="svgTip2">• Bahar ke LDR sensor ko light ki seedhi roshni se door rakhein taaki ON hone ke baad sensor ko din ka ujala na lage.</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-ldrTips" class="section">
+      <div class="card">
+        <h2 id="tipsHeading">Common Site Issues &amp; Fixes</h2>
+        <ul class="notes" id="tipsList">
+          <li><strong>Sham Ko Light Blink Karna:</strong> Lamp ki roshni LDR sensor par pad rahi hai—LDR ki jagah badlein ya shield lagayein.</li>
+          <li><strong>Power Cut Ke Baad Time Galat Hona:</strong> Battery backup wale digital timer ya reserve wale mechanical timer ka use karein.</li>
+          <li><strong>Auto / Off / Manual Switch:</strong> Society ya building panel mein 3-way selector switch zaroor lagayein taaki zaroorat padne par direct ON/OFF ho sake.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lang = "en";
+    let lightsOn = false;
+    let currentMode = "day";
+
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("backLink").textContent = isHi ? "← Portal par wapas (index.html)" : "← Back to All Circuits (index.html)";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "Street Light Timer aur LDR Contactor Wiring"
+        : "Street Light Timer & LDR Contactor Wiring";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Sham hote hi light ON aur subah OFF karne ka LDR / Timer contactor circuit"
+        : "Dusk-to-Dawn Photocell (LDR) & Digital Timer Control Driving a Power Contactor for Compound / Street Lights";
+      document.getElementById("tab1Btn").textContent = isHi ? "1. Day/Night Simulator" : "1. Day/Night Simulator & Wiring";
+      document.getElementById("tab2Btn").textContent = isHi ? "2. Site & Society Tips" : "2. Field & Society Panel Tips";
+      document.getElementById("simHeading").textContent = isHi
+        ? "Day / Night aur Mode Simulator"
+        : "Interactive Ambient Light & Mode Simulator";
+      document.getElementById("simDesc").textContent = isHi
+        ? "Daylight, Dusk / Night, ya Force ON / OFF par click karke dekhein ki timer/LDR contactor ke zariye lights kaise chalata hai."
+        : "Switch between Daylight, Dusk / Night, or Force ON / OFF to check how the controller relay drives the street light contactor.";
+      document.getElementById("btnDay").textContent = isHi ? "☀ Din (Daylight)" : "☀ Daylight";
+      document.getElementById("btnNight").textContent = isHi ? "🌙 Sham / Raat" : "🌙 Dusk / Night";
+      document.getElementById("tipsHeading").textContent = isHi ? "Site Par Aane Wali Dikkat aur Hal" : "Common Site Issues & Fixes";
+      document.getElementById("tipsList").innerHTML = isHi ? `
+        <li><strong>Sham Ko Light Blink Karna:</strong> Lamp ki roshni LDR sensor par pad rahi hai—LDR ki jagah badlein ya shield lagayein.</li>
+        <li><strong>Power Cut Ke Baad Time Galat Hona:</strong> Battery backup wale digital timer ya reserve wale mechanical timer ka use karein.</li>
+        <li><strong>Auto / Off / Manual Switch:</strong> Society ya building panel mein 3-way selector switch zaroor lagayein taaki zaroorat padne par direct ON/OFF ho sake.</li>
+      ` : `
+        <li><strong>Flickering / Blinking at Dusk:</strong> Light from the street lamp hits the LDR sensor—move the LDR sensor away or shield it from the lamp beam.</li>
+        <li><strong>Timer Loses Time After Power Cut:</strong> Use a digital timer with internal lithium battery backup or mechanical dial with reserve.</li>
+        <li><strong>Add Auto / Off / Manual Bypass:</strong> For society/housing panels, add a 3-position selector switch (<code>AUTO</code> / <code>OFF</code> / <code>MANUAL</code>) on the panel door.</li>
+      `;
+      applyLightState();
+    }
+
+    function showTab(id, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function setCondition(mode) {
+      currentMode = mode;
+      ["btnDay", "btnNight", "btnForceOn", "btnForceOff"].forEach(id => {
+        document.getElementById(id).className = "btn";
+      });
+
+      if (mode === "day") {
+        lightsOn = false;
+        document.getElementById("btnDay").className = "btn active-mode";
+      } else if (mode === "night") {
+        lightsOn = true;
+        document.getElementById("btnNight").className = "btn active-mode";
+      } else if (mode === "on") {
+        lightsOn = true;
+        document.getElementById("btnForceOn").className = "btn active-mode";
+      } else if (mode === "off") {
+        lightsOn = false;
+        document.getElementById("btnForceOff").className = "btn active-mode";
+      }
+
+      applyLightState();
+    }
+
+    function applyLightState() {
+      const isHi = lang === "hi";
+      const badge = document.getElementById("lightBadge");
+      const coilLink = document.getElementById("coilLink");
+      const lampFeed = document.getElementById("lampFeed");
+      const lampState = document.getElementById("lampState");
+
+      if (lightsOn) {
+        badge.textContent = isHi ? "LIGHTS: ON (CONTACTOR CHALU)" : "STREET LIGHTS: ON (CONTACTOR CLOSED)";
+        badge.className = "light-badge lights-on";
+        coilLink.setAttribute("stroke", "#22c55e");
+        lampFeed.setAttribute("stroke", "#f59e0b");
+        lampState.textContent = isHi ? "LIGHTS ON" : "LIGHTS ON";
+        lampState.setAttribute("fill", "#fbbf24");
+      } else {
+        badge.textContent = isHi ? "LIGHTS: OFF" : "STREET LIGHTS: OFF";
+        badge.className = "light-badge lights-off";
+        coilLink.setAttribute("stroke", "#64748b");
+        lampFeed.setAttribute("stroke", "#64748b");
+        lampState.textContent = isHi ? "LIGHTS OFF" : "LIGHTS OFF";
+        lampState.setAttribute("fill", "#94a3b8");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inverter / UPS Mains Charging & Manual Bypass Wiring</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 1160px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .back-link, .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lang-btn { color: var(--text); border-color: var(--accent); }
+    .back-link:hover { border-color: var(--accent); }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    header h1 { font-size: 1.3rem; color: var(--accent); margin-bottom: 4px; }
+    header p { font-size: 0.88rem; color: var(--muted); }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .tab-btn.active { background: var(--accent-dark); border-color: var(--accent); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card h2 { font-size: 1.05rem; color: #7dd3fc; margin-bottom: 10px; }
+
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #334155;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.on { background: #16a34a; border-color: #4ade80; }
+    .btn.off { background: #991b1b; border-color: #ef4444; }
+    .btn.bypass { background: #b45309; border-color: #f59e0b; }
+
+    .status-pill {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(56,189,248,0.18);
+      color: #7dd3fc;
+      border: 1px solid #38bdf8;
+    }
+
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) { .state-grid { grid-template-columns: 1fr; } }
+
+    .s-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+    .s-box.active-box { border-color: #22c55e; background: rgba(34,197,94,0.12); }
+    .s-box.bypass-box { border-color: #f59e0b; background: rgba(245,158,11,0.14); }
+
+    .svg-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    svg { width: 100%; height: auto; min-width: 760px; display: block; }
+
+    .notes { padding-left: 18px; font-size: 0.88rem; color: #cbd5e1; }
+    .notes li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html" id="backLink">← Back to All Circuits (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
+    </div>
+
+    <header>
+      <h1 id="mainTitle">Inverter / UPS Mains Charging &amp; Manual Bypass Wiring</h1>
+      <p id="subTitle">230V AC Charging Input, Battery Backup Output &amp; Manual Bypass Switch for Maintenance / Fault</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab1Btn" onclick="showTab('invSim', this)">1. Charging &amp; Bypass Simulator</button>
+      <button class="tab-btn" id="tab2Btn" onclick="showTab('invNotes', this)">2. Site Wiring &amp; Safety Tips</button>
+    </div>
+
+    <div id="tab-invSim" class="section active">
+      <div class="card">
+        <h2 id="simHeading">Interactive Mains, Battery Backup &amp; Manual Bypass Simulator</h2>
+        <p id="simDesc" style="font-size:0.86rem; color:var(--muted);">
+          <strong>Mains Power</strong> aur <strong>Manual Bypass</strong> toggle karke dekhein ki charging kab hoti hai, backup kab chalta hai, aur bypass mein inverter load se kaise alag hota hai.
+        </p>
+
+        <div class="sim-bar">
+          <button class="btn on" id="btnMains" onclick="toggleMains()">230V Mains: AVAILABLE</button>
+          <button class="btn" id="btnBypass" onclick="toggleBypass()">Manual Bypass: OFF (NORMAL)</button>
+          <span class="status-pill" id="invBadge">MODE: MAINS + CHARGING</span>
+        </div>
+
+        <div class="state-grid">
+          <div class="s-box active-box" id="boxCharge">
+            <strong>BATTERY CHARGING</strong><br/>
+            <span id="stCharge" style="color:#4ade80; font-weight:700;">CHARGING FROM MAINS</span>
+          </div>
+          <div class="s-box" id="boxInvOut">
+            <strong>INVERTER / UPS OUTPUT</strong><br/>
+            <span id="stInvOut" style="color:#94a3b8; font-weight:700;">PASS-THROUGH / STANDBY</span>
+          </div>
+          <div class="s-box" id="boxBypass">
+            <strong>MANUAL BYPASS</strong><br/>
+            <span id="stBypass" style="color:#94a3b8; font-weight:700;">OPEN (NORMAL)</span>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg viewBox="0 0 940 370">
+            <!-- Mains Supply -->
+            <rect x="20" y="35" width="145" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="92" y="60" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">230V AC MAINS</text>
+            <text x="92" y="84" fill="#ef4444" font-size="11" font-weight="bold" text-anchor="middle">Phase (L) → MCB</text>
+            <text x="92" y="106" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Neutral (N)</text>
+
+            <!-- Charging Line -->
+            <polyline id="wireCharge" points="165,72 235,72 235,125 265,125" fill="none" stroke="#38bdf8" stroke-width="3"/>
+            <text x="205" y="64" fill="#7dd3fc" font-size="10" font-weight="bold" id="svgChargeLbl">Charging</text>
+
+            <!-- Manual Bypass Line -->
+            <polyline id="wireBypass" points="165,95 215,95 215,245 645,245 645,125 695,125" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="6 4"/>
+            <text x="415" y="236" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" id="svgBypassLbl">Manual Bypass Switch (Direct Mains to Backup DB)</text>
+
+            <!-- Inverter / UPS Unit -->
+            <rect x="265" y="60" width="235" height="140" rx="10" fill="#172033" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="382" y="85" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">INVERTER / UPS</text>
+            <text x="382" y="112" fill="#cbd5e1" font-size="10" text-anchor="middle">AC Charger + DC-to-AC Inverter</text>
+            <text x="382" y="138" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">12V / 24V / 48V Battery Bank</text>
+            <text id="svgInvStatus" x="382" y="172" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">MAINS PASS-THROUGH + CHARGE</text>
+
+            <!-- Inverter Output to Backup DB -->
+            <line id="wireInvOut" x1="500" y1="115" x2="695" y2="115" stroke="#22c55e" stroke-width="3"/>
+
+            <!-- Backup Load DB -->
+            <rect x="695" y="65" width="220" height="115" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="805" y="95" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">BACKUP LOAD DB</text>
+            <text id="svgLoadMsg" x="805" y="122" fill="#f8fafc" font-size="11" text-anchor="middle">Lights, Fans, Wi-Fi, PC</text>
+            <text x="805" y="148" fill="#94a3b8" font-size="10" text-anchor="middle" id="svgLoadSub">Isolated when Bypass ON</text>
+
+            <!-- Bottom Safety Rule -->
+            <rect x="20" y="275" width="895" height="75" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="35" y="300" fill="#7dd3fc" font-size="11" font-weight="bold" id="svgNoteHead">BYPASS WIRING SAFETY:</text>
+            <text x="35" y="320" fill="#e2e8f0" font-size="11" id="svgNote1">• Jab inverter kharab ho ya battery/inverter maintenance karna ho, Bypass switch ON karke Backup DB ko seedha Mains se chalayein aur inverter output isolaterekhhein.</text>
+            <text x="35" y="340" fill="#e2e8f0" font-size="11" id="svgNote2">• Bypass ON karte waqt inverter ke output par mains voltage back-feed na ho, iska dhyan rakhein (changeover/isolator arrangement se).</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-invNotes" class="section">
+      <div class="card">
+        <h2 id="notesHeading">Site Wiring &amp; Maintenance Checklist</h2>
+        <ul class="notes" id="notesList">
+          <li><strong>Alag MCB / Isolator:</strong> Inverter charging input aur backup load circuit ke liye alag MCB rakhein taaki fault aane par aasani se isolate ho sake.</li>
+          <li><strong>Battery Cable &amp; Polarity:</strong> Moti copper battery cable, clean lugs, aur right polarity (<code>+ Red</code> / <code>- Black</code>) check karein; loose terminal par heat aur voltage drop aata hai.</li>
+          <li><strong>Heavy Load Alag Rakhein:</strong> Geyser, iron, heavy motor, ya high-wattage heater ko backup load DB mein na jodein.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let

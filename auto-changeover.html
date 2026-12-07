@@ -32,19 +32,21 @@
       margin-bottom: 16px;
     }
 
-    .back-link {
+    .back-link, .lang-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       color: var(--accent);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
       background: var(--panel);
       border: 1px solid var(--border);
       padding: 8px 14px;
       border-radius: 8px;
+      cursor: pointer;
     }
+    .lang-btn { color: var(--text); border-color: var(--accent); }
     .back-link:hover { border-color: var(--accent); }
 
     header {
@@ -134,76 +136,68 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <a class="back-link" href="index.html">← Back to All Circuits (index.html)</a>
+      <a class="back-link" href="index.html" id="backLink">← Back to All Circuits (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
     </div>
 
     <header>
-      <h1>Auto Changeover (EB Mains / Inverter / DG) Wiring</h1>
-      <p>Automatic Source Transfer with Electrical &amp; Mechanical Interlock to Prevent Back-Feed</p>
+      <h1 id="mainTitle">Auto Changeover (EB / Inverter / DG) Wiring</h1>
+      <p id="subTitle">Automatic Source Transfer with Electrical &amp; Mechanical Interlock to Prevent Back-Feed</p>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('coSim', this)">1. Changeover Simulator &amp; Power Path</button>
-      <button class="tab-btn" onclick="showTab('coRules', this)">2. Interlock &amp; Earthing Rules</button>
+      <button class="tab-btn active" id="tab1Btn" onclick="showTab('coSim', this)">1. Changeover Simulator &amp; Power Path</button>
+      <button class="tab-btn" id="tab2Btn" onclick="showTab('coRules', this)">2. Interlock &amp; Safety Rules</button>
     </div>
 
     <div id="tab-coSim" class="section active">
       <div class="card">
-        <h2>Interactive EB Mains vs. Backup (Inverter / DG) Simulator</h2>
-        <p style="font-size:0.86rem; color:var(--muted);">
-          Toggle <strong>EB Mains</strong> or <strong>Backup (Inverter/DG)</strong> to see priority switching (EB priority when available; automatic switch to backup when EB fails).
+        <h2 id="simHeading">Interactive EB Mains vs. Backup (Inverter / DG) Simulator</h2>
+        <p id="simDesc" style="font-size:0.86rem; color:var(--muted);">
+          <strong>EB Mains</strong> ya <strong>Inverter / DG</strong> ko ON/OFF karke dekhein ki load kaise automatically shift hota hai.
         </p>
 
         <div class="sim-bar">
           <button class="btn on" id="btnEb" onclick="toggleEb()">EB Mains: AVAILABLE</button>
           <button class="btn on" id="btnBk" onclick="toggleBk()">Inverter / DG: READY</button>
-          <span class="src-badge" id="activeSourceBadge">LOAD FED BY: EB MAINS</span>
+          <span class="src-badge" id="activeSourceBadge">LOAD: EB MAINS</span>
         </div>
 
         <div class="svg-wrap">
           <svg viewBox="0 0 920 370">
-            <!-- Source 1: EB Mains -->
             <rect x="25" y="35" width="150" height="80" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
             <text x="100" y="62" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">EB MAINS (Priority 1)</text>
             <text x="100" y="85" fill="#f8fafc" font-size="11" text-anchor="middle">230V / 415V Supply</text>
 
-            <!-- Source 2: Inverter / DG -->
             <rect x="25" y="185" width="150" height="80" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
             <text x="100" y="212" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">INVERTER / DG (Priority 2)</text>
             <text x="100" y="235" fill="#f8fafc" font-size="11" text-anchor="middle">Backup Supply</text>
 
-            <!-- Contactor K1 (EB) -->
             <rect x="260" y="35" width="175" height="80" rx="8" fill="#172033" stroke="#38bdf8" stroke-width="2.5"/>
             <text x="347" y="60" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">CONTACTOR K1 (EB)</text>
             <text id="k1Status" x="347" y="84" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">CLOSED (ON)</text>
 
-            <!-- Contactor K2 (Backup) -->
             <rect x="260" y="185" width="175" height="80" rx="8" fill="#172033" stroke="#f59e0b" stroke-width="2.5"/>
             <text x="347" y="210" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">CONTACTOR K2 (BACKUP)</text>
             <text id="k2Status" x="347" y="234" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">OPEN (OFF)</text>
 
-            <!-- Wires Source to Contactors -->
             <line id="wireSrcEb" x1="175" y1="75" x2="260" y2="75" stroke="#38bdf8" stroke-width="3.5"/>
             <line id="wireSrcBk" x1="175" y1="225" x2="260" y2="225" stroke="#f59e0b" stroke-width="3.5"/>
 
-            <!-- Interlock line between K1 and K2 -->
             <line x1="347" y1="115" x2="347" y2="185" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
-            <text x="356" y="154" fill="#f87171" font-size="10" font-weight="bold">Electrical + Mechanical Interlock</text>
+            <text x="356" y="154" fill="#f87171" font-size="10" font-weight="bold" id="svgInterlockLbl">Electrical + Mechanical Interlock</text>
 
-            <!-- Common Load Bus -->
             <polyline id="wireOutEb" points="435,75 565,75 565,150 635,150" fill="none" stroke="#22c55e" stroke-width="3.5"/>
             <polyline id="wireOutBk" points="435,225 565,225 565,150 635,150" fill="none" stroke="#475569" stroke-width="3.5"/>
 
-            <!-- Distribution / Load Box -->
             <rect x="635" y="105" width="245" height="95" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
-            <text x="757" y="135" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle">DISTRIBUTION BOARD / LOAD</text>
+            <text x="757" y="135" fill="#4ade80" font-size="13" font-weight="bold" text-anchor="middle" id="svgLoadTitle">DISTRIBUTION BOARD / LOAD</text>
             <text id="loadText" x="757" y="162" fill="#f8fafc" font-size="12" text-anchor="middle">Powered by EB Mains</text>
-            <text x="757" y="183" fill="#94a3b8" font-size="10" text-anchor="middle">Never both contactors closed together</text>
+            <text x="757" y="183" fill="#94a3b8" font-size="10" text-anchor="middle" id="svgLoadSub">Both contactors never ON together</text>
 
-            <!-- Coil Interlock Logic Box -->
             <rect x="25" y="290" width="855" height="62" rx="8" fill="#0f172a" stroke="#475569"/>
-            <text x="40" y="314" fill="#7dd3fc" font-size="11" font-weight="bold">COIL INTERLOCK LOGIC:</text>
-            <text x="40" y="336" fill="#e2e8f0" font-size="11">• Route K2 (Backup) coil through K1's Normally Closed (NC 21–22) contact and route K1 coil through K2's NC (21–22) contact + add a mechanical interlock block.</text>
+            <text x="40" y="314" fill="#7dd3fc" font-size="11" font-weight="bold" id="svgLogicTitle">COIL INTERLOCK LOGIC:</text>
+            <text x="40" y="336" fill="#e2e8f0" font-size="11" id="svgLogicLine">• K2 (Backup) coil ko K1 ke NC (21–22) contact se aur K1 coil ko K2 ke NC (21–22) contact se route karein + mechanical interlock block lagayein.</text>
           </svg>
         </div>
       </div>
@@ -211,75 +205,121 @@
 
     <div id="tab-coRules" class="section">
       <div class="card">
-        <h2>Critical Safety Rules for Changeover Panels</h2>
-        <ul class="notes">
-          <li><strong>Never Allow Parallel / Back-Feed:</strong> EB mains and Inverter/DG output must never feed each other. Always use both <strong>electrical (NC auxiliary)</strong> and <strong>mechanical interlocks</strong>.</li>
-          <li><strong>Inverter Neutral &amp; Earth:</strong> Keep inverter wiring clean and ensure proper earthing; avoid connecting inverter output to heavy motor/geyser loads unless sized for them.</li>
-          <li><strong>DG Warm-Up / Transfer Delay:</strong> For generator auto-changeover, allow cranking/warm-up timer delay before closing the DG contactor onto load.</li>
+        <h2 id="rulesHeading">Changeover Safety &amp; Site Rules</h2>
+        <ul class="notes" id="rulesList">
+          <li><strong>Back-Feed Se Bachav:</strong> EB supply aur Inverter/DG output kabhi aapas mein bhidne na payein. Electrical (NC interlock) aur mechanical interlock dono zaroori hain.</li>
+          <li><strong>Inverter Load Limit:</strong> Inverter line par heavy load (geyser, pump, AC) tabhi rakhein jab system rating allow kare; earthing clean rakhein.</li>
+          <li><strong>DG Transfer Delay:</strong> Generator auto-changeover mein engine warm-up/stabilize hone ke baad hi load par transfer karein.</li>
         </ul>
       </div>
     </div>
   </div>
 
   <script>
+    let lang = "en";
     let ebOk = true;
     let bkOk = true;
 
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("backLink").textContent = isHi ? "← Portal par wapas (index.html)" : "← Back to All Circuits (index.html)";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "Auto Changeover (EB / Inverter / DG) Wiring"
+        : "Auto Changeover (EB / Inverter / DG) Wiring";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Light jaane par automatic source shift aur back-feed rokne ke liye interlock wiring"
+        : "Automatic Source Transfer with Electrical & Mechanical Interlock to Prevent Back-Feed";
+      document.getElementById("tab1Btn").textContent = isHi ? "1. Changeover Simulator" : "1. Changeover Simulator & Power Path";
+      document.getElementById("tab2Btn").textContent = isHi ? "2. Safety & Interlock Rules" : "2. Interlock & Safety Rules";
+      document.getElementById("simHeading").textContent = isHi
+        ? "EB Mains vs. Inverter / DG Simulator"
+        : "Interactive EB Mains vs. Backup (Inverter / DG) Simulator";
+      document.getElementById("simDesc").textContent = isHi
+        ? "EB Mains ya Inverter/DG ko ON/OFF karke dekhein ki load kaise automatically shift hota hai."
+        : "Toggle EB Mains or Backup (Inverter/DG) to see priority switching and automatic backup transfer.";
+      document.getElementById("rulesHeading").textContent = isHi ? "Changeover Ke Zaroori Niyam" : "Critical Safety Rules for Changeover Panels";
+      document.getElementById("rulesList").innerHTML = isHi ? `
+        <li><strong>Back-Feed Se Bachav:</strong> EB supply aur Inverter/DG output kabhi aapas mein bhidne na payein. Electrical (NC interlock) aur mechanical interlock dono zaroori hain.</li>
+        <li><strong>Inverter Load Limit:</strong> Inverter line par heavy load (geyser, pump, AC) tabhi rakhein jab system rating allow kare; earthing clean rakhein.</li>
+        <li><strong>DG Transfer Delay:</strong> Generator auto-changeover mein engine warm-up/stabilize hone ke baad hi load par transfer karein.</li>
+      ` : `
+        <li><strong>Never Allow Parallel / Back-Feed:</strong> EB mains and Inverter/DG output must never feed each other. Always use both electrical (NC auxiliary) and mechanical interlocks.</li>
+        <li><strong>Inverter Neutral &amp; Earth:</strong> Keep inverter wiring clean and ensure proper earthing; respect inverter load limits.</li>
+        <li><strong>DG Warm-Up / Transfer Delay:</strong> Allow cranking/warm-up delay before closing DG contactor onto load.</li>
+      `;
+      syncButtons();
+      updateChangeover();
+    }
+
     function showTab(id, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      btn.classList.add('active');
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
     }
 
     function toggleEb() {
       ebOk = !ebOk;
-      const btn = document.getElementById('btnEb');
-      btn.textContent = 'EB Mains: ' + (ebOk ? 'AVAILABLE' : 'FAIL / OFF');
-      btn.className = 'btn ' + (ebOk ? 'on' : 'off');
+      syncButtons();
       updateChangeover();
     }
 
     function toggleBk() {
       bkOk = !bkOk;
-      const btn = document.getElementById('btnBk');
-      btn.textContent = 'Inverter / DG: ' + (bkOk ? 'READY' : 'OFF / FAULT');
-      btn.className = 'btn ' + (bkOk ? 'on' : 'off');
+      syncButtons();
       updateChangeover();
     }
 
+    function syncButtons() {
+      const isHi = lang === "hi";
+      const btnEb = document.getElementById("btnEb");
+      const btnBk = document.getElementById("btnBk");
+
+      btnEb.textContent = (isHi ? "EB Mains: " : "EB Mains: ") + (ebOk ? (isHi ? "CHALU" : "AVAILABLE") : (isHi ? "BAND" : "FAIL / OFF"));
+      btnEb.className = "btn " + (ebOk ? "on" : "off");
+
+      btnBk.textContent = (isHi ? "Inverter / DG: " : "Inverter / DG: ") + (bkOk ? (isHi ? "TAIYAR" : "READY") : (isHi ? "BAND" : "OFF / FAULT"));
+      btnBk.className = "btn " + (bkOk ? "on" : "off");
+    }
+
     function updateChangeover() {
-      // Mutual exclusion: EB has priority; if EB fails and Backup is ready, Backup takes over.
+      const isHi = lang === "hi";
       const k1Closed = ebOk;
       const k2Closed = !ebOk && bkOk;
 
-      document.getElementById('k1Status').textContent = k1Closed ? 'CLOSED (FEEDING LOAD)' : 'OPEN (OFF)';
-      document.getElementById('k1Status').setAttribute('fill', k1Closed ? '#4ade80' : '#94a3b8');
+      document.getElementById("k1Status").textContent = k1Closed
+        ? (isHi ? "ON (LOAD CHAL RAHA)" : "CLOSED (FEEDING LOAD)")
+        : (isHi ? "OFF (KHULA)" : "OPEN (OFF)");
+      document.getElementById("k1Status").setAttribute("fill", k1Closed ? "#4ade80" : "#94a3b8");
 
-      document.getElementById('k2Status').textContent = k2Closed ? 'CLOSED (FEEDING LOAD)' : (ebOk ? 'LOCKED OPEN (EB ON)' : 'OPEN (NO BACKUP)');
-      document.getElementById('k2Status').setAttribute('fill', k2Closed ? '#4ade80' : '#94a3b8');
+      document.getElementById("k2Status").textContent = k2Closed
+        ? (isHi ? "ON (BACKUP SE LOAD)" : "CLOSED (FEEDING LOAD)")
+        : (ebOk ? (isHi ? "LOCK OFF (EB CHALU)" : "LOCKED OPEN (EB ON)") : (isHi ? "OFF (BACKUP NAHI)" : "OPEN (NO BACKUP)"));
+      document.getElementById("k2Status").setAttribute("fill", k2Closed ? "#4ade80" : "#94a3b8");
 
-      document.getElementById('wireSrcEb').setAttribute('stroke', ebOk ? '#38bdf8' : '#334155');
-      document.getElementById('wireSrcBk').setAttribute('stroke', bkOk ? '#f59e0b' : '#334155');
+      document.getElementById("wireSrcEb").setAttribute("stroke", ebOk ? "#38bdf8" : "#334155");
+      document.getElementById("wireSrcBk").setAttribute("stroke", bkOk ? "#f59e0b" : "#334155");
+      document.getElementById("wireOutEb").setAttribute("stroke", k1Closed ? "#22c55e" : "#334155");
+      document.getElementById("wireOutBk").setAttribute("stroke", k2Closed ? "#22c55e" : "#334155");
 
-      document.getElementById('wireOutEb').setAttribute('stroke', k1Closed ? '#22c55e' : '#334155');
-      document.getElementById('wireOutBk').setAttribute('stroke', k2Closed ? '#22c55e' : '#334155');
-
-      const badge = document.getElementById('activeSourceBadge');
-      const loadText = document.getElementById('loadText');
+      const badge = document.getElementById("activeSourceBadge");
+      const loadText = document.getElementById("loadText");
 
       if (k1Closed) {
-        badge.textContent = 'LOAD FED BY: EB MAINS';
-        loadText.textContent = 'Powered by EB Mains (K1 Closed)';
+        badge.textContent = isHi ? "LOAD: EB MAINS PAR" : "LOAD FED BY: EB MAINS";
+        loadText.textContent = isHi ? "EB Mains se load chal raha hai" : "Powered by EB Mains (K1 Closed)";
       } else if (k2Closed) {
-        badge.textContent = 'LOAD FED BY: INVERTER / DG';
-        loadText.textContent = 'Powered by Backup Source (K2 Closed)';
+        badge.textContent = isHi ? "LOAD: INVERTER / DG PAR" : "LOAD FED BY: INVERTER / DG";
+        loadText.textContent = isHi ? "Backup (Inverter/DG) se load chal raha hai" : "Powered by Backup Source (K2 Closed)";
       } else {
-        badge.textContent = 'LOAD: NO POWER (ALL OPEN)';
-        loadText.textContent = 'No Active Supply — Load OFF';
+        badge.textContent = isHi ? "LOAD: KOI SUPPLY NAHI" : "LOAD: NO POWER";
+        loadText.textContent = isHi ? "Koi supply available nahi — Load OFF" : "No Active Supply — Load OFF";
       }
     }
 
+    syncButtons();
     updateChangeover();
   </script>
 </body>

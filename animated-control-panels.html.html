@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated Control & Backup Circuits — Starter, LDR & Bypass</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-link, .lang-btn, .btn, .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .back-link { color: #38bdf8; }
+    .lang-btn { border-color: #38bdf8; }
+    .tab-btn.active { background: var(--accent-dark); border-color: #38bdf8; }
+    .btn.ok { background: #15803d; border-color: #4ade80; }
+    .btn.warn { background: #b45309; border-color: #fbbf24; }
+    .btn.off { background: #991b1b; border-color: #ef4444; }
+    .btn.primary { background: var(--accent-dark); border-color: #38bdf8; }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.25rem; color: var(--accent); margin-bottom: 4px; }
+    header p { font-size: 0.86rem; color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      margin-left: auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(56,189,248,0.16);
+      color: #7dd3fc;
+      border: 1px solid #38bdf8;
+    }
+
+    .svg-stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .svg-stage.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      padding: 14px;
+      background: #060b16;
+    }
+
+    .fs-back-btn { display: none; margin-bottom: 10px; }
+    .svg-stage.fullscreen-mode .fs-back-btn { display: inline-block; }
+
+    svg {
+      width: 100%;
+      height: auto;
+      min-width: 820px;
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+    }
+
+    .flow {
+      stroke-dasharray: 10 7;
+      animation: flowAnim 0.85s linear infinite;
+    }
+    @keyframes flowAnim {
+      to { stroke-dashoffset: -17; }
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html" id="backLink">← Back to Portal (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
+    </div>
+
+    <header>
+      <h1 id="mainTitle">Animated Control &amp; Backup Circuits</h1>
+      <p id="subTitle">Live Animated Diagrams: Starter + Level Auto, Street Light Timer/LDR &amp; Inverter Bypass</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab1" onclick="switchCircuit('dol', this)">1. Animated Starter + Auto</button>
+      <button class="tab-btn" id="tab2" onclick="switchCircuit('ldr', this)">2. Animated Timer / LDR Light</button>
+      <button class="tab-btn" id="tab3" onclick="switchCircuit('inv', this)">3. Animated Inverter + Bypass</button>
+    </div>
+
+    <div class="card">
+      <div class="sim-bar" id="controlsContainer"></div>
+
+      <div class="sim-bar">
+        <button class="btn" onclick="changeZoom(0.15)">Zoom +</button>
+        <button class="btn" onclick="changeZoom(-0.15)">Zoom -</button>
+        <button class="btn" onclick="resetZoom()">Reset Zoom</button>
+        <button class="btn primary" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      </div>
+
+      <div class="svg-stage" id="svgStage">
+        <button class="btn warn fs-back-btn" onclick="toggleFullscreen()">← Back from Fullscreen</button>
+
+        <!-- PANE 1: STARTER + AUTO -->
+        <div class="pane active" id="pane-dol">
+          <svg viewBox="0 0 920 320">
+            <rect x="20" y="45" width="140" height="80" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="90" y="75" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">AC SUPPLY</text>
+            <text x="90" y="98" fill="#cbd5e1" font-size="11" text-anchor="middle">Phase &amp; Neutral</text>
+
+            <rect x="205" y="45" width="155" height="80" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="282" y="72" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">OLR (95–96 NC)</text>
+            <text id="dolOlrTxt" x="282" y="96" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">NORMAL (CLOSED)</text>
+
+            <rect x="405" y="45" width="175" height="80" rx="8" fill="#172033" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="492" y="72" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">AUTO / MANUAL (C-NO)</text>
+            <text id="dolAutoTxt" x="492" y="96" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">SIGNAL: OFF</text>
+
+            <rect x="630" y="45" width="265" height="105" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="762" y="74" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">STARTER &amp; PUMP MOTOR</text>
+            <text id="dolMotorTxt" x="762" y="102" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle">MOTOR: STOPPED</text>
+            <text x="762" y="128" fill="#cbd5e1" font-size="10" text-anchor="middle">Coil A1–A2 + Power Contacts</text>
+
+            <line id="dolW1" x1="160" y1="85" x2="205" y2="85" stroke="#38bdf8" stroke-width="3"/>
+            <line id="dolW2" x1="360" y1="85" x2="405" y2="85" stroke="#22c55e" stroke-width="3"/>
+            <line id="dolW3" x1="580" y1="85" x2="630" y2="85" stroke="#64748b" stroke-width="3.5"/>
+
+            <rect x="20" y="185" width="875" height="90" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="36" y="212" fill="#7dd3fc" font-size="11" font-weight="bold" id="dolNoteTitle">ANIMATED STARTER FLOW:</text>
+            <text x="36" y="236" fill="#e2e8f0" font-size="11" id="dolNote1">• Jab OLR (95–96) OK ho aur Auto/Manual ON ho, animated green line starter coil ko trigger karke motor chalati hai.</text>
+            <text x="36" y="258" fill="#e2e8f0" font-size="11" id="dolNote2">• OLR trip hone par circuit turant cut ho jata hai taaki motor safe rahe.</text>
+          </svg>
+        </div>
+
+        <!-- PANE 2: LDR / TIMER -->
+        <div class="pane" id="pane-ldr">
+          <svg viewBox="0 0 920 320">
+            <rect x="25" y="45" width="150" height="85" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="100" y="75" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">230V MAINS</text>
+            <text x="100" y="98" fill="#cbd5e1" font-size="11" text-anchor="middle">MCB → Timer / LDR</text>
+
+            <rect x="235" y="45" width="215" height="85" rx="8" fill="#172033" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="342" y="72" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">TIMER / LDR RELAY</text>
+            <text id="ldrCondTxt" x="342" y="98" fill="#cbd5e1" font-size="11" font-weight="bold" text-anchor="middle">CONDITION: DAYLIGHT</text>
+
+            <rect x="510" y="45" width="150" height="85" rx="8" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+            <text x="585" y="72" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">CONTACTOR</text>
+            <text id="ldrContTxt" x="585" y="98" fill="#94a3b8" font-size="11" font-weight="bold" text-anchor="middle">COIL: OPEN</text>
+
+            <rect x="720" y="45" width="175" height="85" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="807" y="72" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">STREET / SOCIETY LIGHTS</text>
+            <text id="ldrLampTxt" x="807" y="98" fill="#94a3b8" font-size="12" font-weight="bold" text-anchor="middle">LIGHTS: OFF</text>
+
+            <line id="ldrW1" x1="175" y1="88" x2="235" y2="88" stroke="#38bdf8" stroke-width="3"/>
+            <line id="ldrW2" x1="450" y1="88" x2="510" y2="88" stroke="#64748b" stroke-width="3"/>
+            <line id="ldrW3" x1="660" y1="88" x2="720" y2="88" stroke="#64748b" stroke-width="3.5"/>
+
+            <rect x="25" y="185" width="870" height="85" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="214" fill="#7dd3fc" font-size="11" font-weight="bold" id="ldrNoteTitle">STREET LIGHT AUTOMATION:</text>
+            <text x="40" y="238" fill="#e2e8f0" font-size="11" id="ldrNote1">• Sham / Raat ya Force ON par timer/LDR relay contactor coil ko energize karta hai aur lights ON ho jaati hain.</text>
+          </svg>
+        </div>
+
+        <!-- PANE 3: INVERTER + BYPASS -->
+        <div class="pane" id="pane-inv">
+          <svg viewBox="0 0 920 330">
+            <rect x="25" y="40" width="150" height="85" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="100" y="70" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">230V MAINS</text>
+            <text id="invMainsTxt" x="100" y="94" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">AVAILABLE</text>
+
+            <rect x="245" y="40" width="220" height="95" rx="10" fill="#172033" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="355" y="68" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">INVERTER + BATTERY</text>
+            <text id="invChgTxt" x="355" y="94" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">CHARGING: ACTIVE</text>
+            <text id="invBkpTxt" x="355" y="116" fill="#94a3b8" font-size="10" text-anchor="middle">Backup: Standby</text>
+
+            <rect x="680" y="40" width="215" height="95" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="787" y="70" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">BACKUP LOAD DB</text>
+            <text id="invLoadTxt" x="787" y="98" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">MAINS PASS-THROUGH</text>
+
+            <line id="invW1" x1="175" y1="80" x2="245" y2="80" stroke="#38bdf8" stroke-width="3" class="flow"/>
+            <line id="invW2" x1="465" y1="80" x2="680" y2="80" stroke="#22c55e" stroke-width="3"/>
+            <polyline id="invWBypass" points="175,105 215,105 215,165 650,165 650,105 680,105" fill="none" stroke="#475569" stroke-width="3"/>
+            <text x="430" y="156" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle" id="invBypassLbl">Manual Bypass Path (Direct Mains to Backup DB)</text>
+
+            <rect x="25" y="195" width="870" height="95" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="222" fill="#7dd3fc" font-size="11" font-weight="bold" id="invNoteTitle">CHARGING &amp; BYPASS LOGIC:</text>
+            <text x="40" y="246" fill="#e2e8f0" font-size="11" id="invNote1">• Mains aane par battery charge hoti hai; light jaane par inverter battery se load chalata hai.</text>
+            <text x="40" y="268" fill="#e2e8f0" font-size="11" id="invNote2">• Bypass ON karne par inverter alag ho jata hai aur load seedha mains se chal sakta hai.</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Developed by Amar Tomar | Contact: 8309642700 • Animated Electrical Reference
+  </footer>
+
+  <script>
+    let lang = "en";
+    let activeCircuit = "dol";
+    let zoom = 1;
+
+    // DOL state
+    let dolAuto = false;
+    let dolOlrTrip = false;
+
+    // LDR state
+    let ldrNight = false;
+
+    // INV state
+    let invMains = true;
+    let invBypass = false;
+
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("backLink").textContent = isHi ? "← Portal par wapas (index.html)" : "← Back to Portal (index.html)";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "Animated Control aur Backup Circuits"
+        : "Animated Control & Backup Circuits";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Live Animated Diagrams: Starter + Auto, Street Light Timer/LDR aur Inverter Bypass"
+        : "Live Animated Diagrams: Starter + Level Auto, Street Light Timer/LDR & Inverter Bypass";
+      document.getElementById("tab1").textContent = isHi ? "1. Animated Starter + Auto" : "1. Animated Starter + Auto";
+      document.getElementById("tab2").textContent = isHi ? "2. Animated Timer / LDR Light" : "2. Animated Timer / LDR Light";
+      document.getElementById("tab3").textContent = isHi ? "3. Animated Inverter + Bypass" : "3. Animated Inverter + Bypass";
+      renderControlsAndCircuit();
+    }
+
+    function switchCircuit(c, btn) {
+      activeCircuit = c;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("pane-" + c).classList.add("active");
+      renderControlsAndCircuit();
+    }
+
+    function changeZoom(d) {
+      zoom = Math.min(1.65, Math.max(0.75, +(zoom + d).toFixed(2)));
+      document.querySelectorAll("#svgStage svg").forEach(s => s.style.transform = `scale(${zoom})`);
+    }
+
+    function resetZoom() {
+      zoom = 1;
+      document.querySelectorAll("#svgStage svg").forEach(s => s.style.transform = "scale(1)");
+    }
+
+    function toggleFullscreen() {
+      document.getElementById("svgStage").classList.toggle("fullscreen-mode");
+    }
+
+    function renderControlsAndCircuit() {
+      const isHi = lang === "hi";
+      const box = document.getElementById("controlsContainer");
+
+      if (activeCircuit === "dol") {
+        const running = !dolOlrTrip && dolAuto;
+        box.innerHTML = `
+          <button class="btn ${dolAuto ? "ok" : ""}" onclick="dolAuto=!dolAuto; renderControlsAndCircuit();">
+            ${isHi ? "Auto / Start: " : "Auto / Start: "}${dolAuto ? "ON" : "OFF"}
+          </button>
+          <button class="btn ${dolOlrTrip ? "off" : "warn"}" onclick="dolOlrTrip=!dolOlrTrip; renderControlsAndCircuit();">
+            ${isHi ? "OLR (95–96): " : "OLR (95–96): "}${dolOlrTrip ? "TRIP" : "OK"}
+          </button>
+          <span class="pill">${running ? (isHi ? "MOTOR CHALU (FLOW ACTIVE)" : "MOTOR RUNNING (ACTIVE)") : (dolOlrTrip ? (isHi ? "OLR SE TRIP" : "TRIPPED BY OLR") : (isHi ? "MOTOR BAND" : "MOTOR OFF"))}</span>
+        `;
+        document.getElementById("dolOlrTxt").textContent = dolOlrTrip ? (isHi ? "TRIPPED (OPEN)" : "TRIPPED (OPEN)") : (isHi ? "NORMAL (CLOSED)" : "NORMAL (CLOSED)");
+        document.getElementById("dolOlrTxt").setAttribute("fill", dolOlrTrip ? "#f87171" : "#4ade80");
+        document.getElementById("dolAutoTxt").textContent = (isHi ? "SIGNAL: " : "SIGNAL: ") + (dolAuto ? "ON" : "OFF");
+        document.getElementById("dolAutoTxt").setAttribute("fill", dolAuto ? "#4ade80" : "#94a3b8");
+
+        const mTxt = document.getElementById("dolMotorTxt");
+        const w3 = document.getElementById("dolW3");
+        if (running) {
+          mTxt.textContent = isHi ? "MOTOR: CHALU (RUNNING)" : "MOTOR: RUNNING";
+          mTxt.setAttribute("fill", "#4ade80");
+          w3.setAttribute("stroke", "#22c55e");
+          w3.setAttribute("class", "flow");
+        } else {
+          mTxt.textContent = dolOlrTrip ? (isHi ? "MOTOR: OLR TRIP" : "MOTOR: OLR TRIP") : (isHi ? "MOTOR: BAND" : "MOTOR: STOPPED");
+          mTxt.setAttribute("fill", dolOlrTrip ? "#f87171" : "#94a3b8");
+          w3.setAttribute("stroke", "#64748b");
+          w3.removeAttribute("class");
+        }
+      } else if (activeCircuit === "ldr") {
+        box.innerHTML = `
+          <button class="btn ${!ldrNight ? "ok" : ""}" onclick="ldrNight=false; renderControlsAndCircuit();">
+            ${isHi ? "☀ Din (Daylight)" : "☀ Daylight"}
+          </button>
+          <button class="btn ${ldrNight ? "warn" : ""}" onclick="ldrNight=true; renderControlsAndCircuit();">
+            ${isHi ? "🌙 Sham / Raat (Night)" : "🌙 Dusk / Night"}
+          </button>
+          <span class="pill">${ldrNight ? (isHi ? "STREET LIGHTS: ON" : "STREET LIGHTS: ON") : (isHi ? "STREET LIGHTS: OFF" : "STREET LIGHTS: OFF")}</span>
+        `;
+        document.getElementById("ldrCondTxt").textContent = ldrNight ? (isHi ? "CONDITION: RAAT / DARK" : "CONDITION: NIGHT / DARK") : (isHi ? "CONDITION: DIN (BRIGHT)" : "CONDITION: DAYLIGHT");
+        document.getElementById("ldrContTxt").textContent = ldrNight ? (isHi ? "COIL: ON (CLOSED)" : "COIL: CLOSED") : (isHi ? "COIL: OPEN" : "COIL: OPEN");
+        document.getElementById("ldrContTxt").setAttribute("fill", ldrNight ? "#4ade80" : "#94a3b8");
+
+        const lamp = document.getElementById("ldrLampTxt");
+        const w2 = document.getElementById("ldrW2");
+        const w3 = document.getElementById("ldrW3");
+        if (ldrNight) {
+          lamp.textContent = "LIGHTS: ON";
+          lamp.setAttribute("fill", "#fbbf24");
+          w2.setAttribute("stroke", "#22c55e"); w2.setAttribute("class", "flow");
+          w3.setAttribute("stroke", "#f59e0b"); w3.setAttribute("class", "flow");
+        } else {
+          lamp.textContent = "LIGHTS: OFF";
+          lamp.setAttribute("fill", "#94a3b8");
+          w2.setAttribute("stroke", "#64748b"); w2.removeAttribute("class");
+          w3.setAttribute("stroke", "#64748b"); w3.removeAttribute("class");
+        }
+      } else {
+        box.innerHTML = `
+          <button class="btn ${invMains ? "ok" : "off"}" onclick="invMains=!invMains; renderControlsAndCircuit();">
+            ${isHi ? "230V Mains: " : "230V Mains: "}${invMains ? "ON" : "OFF"}
+          </button>
+          <button class="btn ${invBypass ? "warn" : ""}" onclick="invBypass=!invBypass; renderControlsAndCircuit();">
+            ${isHi ? "Manual Bypass: " : "Manual Bypass: "}${invBypass ? "ON" : "OFF"}
+          </button>
+          <span class="pill">${invBypass ? (isHi ? "MODE: BYPASS" : "MODE: BYPASS") : (invMains ? (isHi ? "MODE: MAINS + CHARGE" : "MODE: MAINS + CHARGE") : (isHi ? "MODE: BATTERY BACKUP" : "MODE: BATTERY BACKUP"))}</span>
+        `;
+        const mTxt = document.getElementById("invMainsTxt");
+        mTxt.textContent = invMains ? (isHi ? "CHALU (AVAILABLE)" : "AVAILABLE") : (isHi ? "BAND (NO MAINS)" : "NO MAINS");
+        mTxt.setAttribute("fill", invMains ? "#4ade80" : "#f87171");
+
+        const chg = document.getElementById("invChgTxt");
+        const bkp = document.getElementById("invBkpTxt");
+        const lTxt = document.getElementById("invLoadTxt");
+        const w1 = document.getElementById("invW1");
+        const w2 = document.getElementById("invW2");
+        const wB = document.getElementById("invWBypass");
+
+        w1.setAttribute("stroke", invMains ? "#38bdf8" : "#475569");
+        if (invMains) w1.setAttribute("class", "flow"); else w1.removeAttribute("class");
+
+        if (invBypass) {
+          chg.textContent = isHi ? "BYPASS ACTIVE" : "BYPASS ACTIVE";
+          bkp.textContent = isHi ? "Inverter bypass mode mein" : "Inverter bypassed";
+          lTxt.textContent = invMains ? (isHi ? "DIRECT MAINS (BYPASS)" : "DIRECT MAINS (BYPASS)") : (isHi ? "NO MAINS IN BYPASS" : "NO MAINS");
+          w2.setAttribute("stroke", "#475569"); w2.removeAttribute("class");
+          wB.setAttribute("stroke", invMains ? "#f59e0b" : "#475569");
+          if (invMains) wB.setAttribute("class", "flow"); else wB.removeAttribute("class");
+        } else {
+          wB.setAttribute("stroke", "#475569"); wB.removeAttribute("class");
+          if (invMains) {
+            chg.textContent = isHi ? "CHARGING: CHALU" : "CHARGING: ACTIVE";
+            chg.setAttribute("fill", "#38bdf8");
+            bkp.textContent = isHi ? "Backup: Standby (Mains pass-through)" : "Backup: Standby";
+            lTxt.textContent = isHi ? "MAINS PASS-THROUGH" : "MAINS PASS-THROUGH";
+            w2.setAttribute("stroke", "#38bdf8"); w2.setAttribute("class", "flow");
+          } else {
+            chg.textContent = isHi ? "CHARGING: BAND (NO MAINS)" : "CHARGING: OFF";
+            chg.setAttribute("fill", "#94a3b8");
+            bkp.textContent = isHi ? "Backup: Battery se load chal raha" : "Backup: Feeding from battery";
+            lTxt.textContent = isHi ? "BATTERY BACKUP ACTIVE" : "BATTERY BACKUP ACTIVE";
+            w2.setAttribute("stroke", "#22c55e"); w2.setAttribute("class", "flow");
+          }
+        }
+      }
+    }
+
+    renderControlsAndCircuit();
+  </script>
+</body>
+</html>

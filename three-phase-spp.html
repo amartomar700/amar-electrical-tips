@@ -32,19 +32,21 @@
       margin-bottom: 16px;
     }
 
-    .back-link {
+    .back-link, .lang-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       color: var(--accent);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
       background: var(--panel);
       border: 1px solid var(--border);
       padding: 8px 14px;
       border-radius: 8px;
+      cursor: pointer;
     }
+    .lang-btn { color: var(--text); border-color: var(--accent); }
     .back-link:hover { border-color: var(--accent); }
 
     header {
@@ -147,52 +149,52 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <a class="back-link" href="index.html">← Back to All Circuits (index.html)</a>
+      <a class="back-link" href="index.html" id="backLink">← Back to All Circuits (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
     </div>
 
     <header>
-      <h1>3-Phase SPP (Single Phasing Preventer) &amp; Starter Wiring</h1>
-      <p>Phase Failure, Reverse Phase Sequence (R-Y-B), and Voltage Imbalance Protection with DOL / Star-Delta Starter</p>
+      <h1 id="mainTitle">3-Phase SPP (Single Phasing Preventer) &amp; Starter Wiring</h1>
+      <p id="subTitle">Phase Failure, Reverse Phase Sequence (R-Y-B) &amp; Voltage Unbalance Protection with DOL / Star-Delta Starter</p>
     </header>
 
     <div class="tabs">
-      <button class="tab-btn active" onclick="showTab('sppSim', this)">1. SPP Fault Simulator &amp; Wiring</button>
-      <button class="tab-btn" onclick="showTab('sppGuide', this)">2. Site Faults &amp; Commissioning</button>
+      <button class="tab-btn active" id="tab1Btn" onclick="showTab('sppSim', this)">1. SPP Fault Simulator &amp; Wiring</button>
+      <button class="tab-btn" id="tab2Btn" onclick="showTab('sppGuide', this)">2. Site Faults &amp; Commissioning</button>
     </div>
 
     <div id="tab-sppSim" class="section active">
       <div class="card">
-        <h2>Interactive 3-Phase SPP Simulator</h2>
+        <h2 id="simHeading">Interactive 3-Phase SPP Simulator</h2>
 
         <div class="sim-controls">
           <div class="ctrl-box">
-            <label>Phase Status (R / Y / B)</label>
+            <label id="lblPhase">Phase Status (R / Y / B)</label>
             <button class="btn ok" id="pR" onclick="togglePhase('R')">R: 235V</button>
             <button class="btn ok" id="pY" onclick="togglePhase('Y')">Y: 235V</button>
             <button class="btn ok" id="pB" onclick="togglePhase('B')">B: 235V</button>
           </div>
 
           <div class="ctrl-box">
-            <label>Phase Sequence</label>
-            <button class="btn ok" id="seqBtn" onclick="toggleSeq()">Sequence: R - Y - B (Correct)</button>
+            <label id="lblSeq">Phase Sequence</label>
+            <button class="btn ok" id="seqBtn" onclick="toggleSeq()">Sequence: R - Y - B (OK)</button>
           </div>
 
           <div class="ctrl-box">
-            <label>Quick Fault Presets</label>
-            <button class="btn" onclick="resetHealthy()">Healthy 3-Phase</button>
-            <button class="btn" onclick="simulateSinglePhase()">Single Phase (Y Missing)</button>
-            <button class="btn" onclick="simulateReverse()">Reverse Phase</button>
+            <label id="lblPreset">Quick Fault Presets</label>
+            <button class="btn" id="preOk" onclick="resetHealthy()">Healthy 3-Phase</button>
+            <button class="btn" id="preLoss" onclick="simulateSinglePhase()">Y Phase Loss</button>
+            <button class="btn" id="preRev" onclick="simulateReverse()">Reverse Phase</button>
           </div>
         </div>
 
         <div id="sppBanner" class="spp-banner banner-ok">
-          <span id="sppStateText">SPP RELAY: HEALTHY — STARTER COIL PERMITTED</span>
+          <span id="sppStateText">SPP RELAY: HEALTHY — STARTER PERMITTED</span>
           <span id="sppReasonText">All 3 phases present in R-Y-B sequence.</span>
         </div>
 
         <div class="svg-wrap">
           <svg viewBox="0 0 920 380">
-            <!-- R Y B Vertical Lines -->
             <line id="lineR" x1="55" y1="25" x2="55" y2="335" stroke="#ef4444" stroke-width="3.5"/>
             <text x="55" y="18" fill="#ef4444" font-size="12" font-weight="bold" text-anchor="middle">R (L1)</text>
 
@@ -202,11 +204,9 @@
             <line id="lineB" x1="195" y1="25" x2="195" y2="335" stroke="#38bdf8" stroke-width="3.5"/>
             <text x="195" y="18" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">B (L3)</text>
 
-            <!-- SPP Module -->
             <rect x="265" y="45" width="210" height="175" rx="10" fill="#172033" stroke="#38bdf8" stroke-width="2.5"/>
             <text x="370" y="68" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">SPP RELAY UNIT</text>
 
-            <!-- Sensing connections -->
             <line x1="55" y1="85" x2="265" y2="85" stroke="#ef4444" stroke-width="2"/>
             <text x="275" y="89" fill="#ef4444" font-size="11" font-weight="bold">R</text>
 
@@ -216,22 +216,18 @@
             <line x1="195" y1="145" x2="265" y2="145" stroke="#38bdf8" stroke-width="2"/>
             <text x="275" y="149" fill="#38bdf8" font-size="11" font-weight="bold">B</text>
 
-            <!-- SPP Relay Output Contacts -->
             <text x="370" y="175" fill="#cbd5e1" font-size="10" font-weight="bold" text-anchor="middle">Control Contact (NO / NC)</text>
             <rect x="290" y="183" width="160" height="26" rx="5" fill="#0f172a" stroke="#64748b"/>
             <text id="sppContactLabel" x="370" y="200" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">COM ──► NO CLOSED</text>
 
-            <!-- Starter Control & Power -->
             <rect x="545" y="45" width="155" height="175" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
             <text x="622" y="68" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">DOL / STAR-DELTA</text>
             <text x="622" y="92" fill="#f8fafc" font-size="11" text-anchor="middle">3-Phase Power Poles</text>
             <text x="622" y="115" fill="#fbbf24" font-size="11" text-anchor="middle">OLR (95–96 NC)</text>
             <text x="622" y="145" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Contactor Coil A1–A2</text>
 
-            <!-- Control wire from SPP to Starter -->
             <polyline id="sppOutLine" points="475,196 510,196 510,145 545,145" fill="none" stroke="#22c55e" stroke-width="3"/>
 
-            <!-- Motor Box -->
             <rect x="750" y="75" width="145" height="105" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
             <text x="822" y="115" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">3-PHASE MOTOR</text>
             <text x="822" y="138" fill="#94a3b8" font-size="11" text-anchor="middle">415V AC</text>
@@ -240,12 +236,11 @@
             <line x1="700" y1="125" x2="750" y2="125" stroke="#f59e0b" stroke-width="2.5"/>
             <line x1="700" y1="150" x2="750" y2="150" stroke="#38bdf8" stroke-width="2.5"/>
 
-            <!-- Bottom Notes -->
             <rect x="255" y="250" width="640" height="105" rx="8" fill="#0f172a" stroke="#475569"/>
-            <text x="272" y="274" fill="#7dd3fc" font-size="12" font-weight="bold">WIRING GUIDELINES FOR SPP:</text>
-            <text x="272" y="296" fill="#e2e8f0" font-size="11">• Connect SPP R, Y, B sensing terminals directly to the incoming 3-phase supply (before contactor poles) so SPP monitors line voltage continuously.</text>
-            <text x="272" y="316" fill="#e2e8f0" font-size="11">• Wire SPP output contact in series with the starter coil hold circuit and OLR (95–96 NC). If phase sequence reverses, swap any two incoming phases (e.g., Y and B).</text>
-            <text x="272" y="336" fill="#e2e8f0" font-size="11">• Note: On a running 3-phase motor, a missing phase can back-feed voltage through motor windings—SPP detects phase loss/unbalance and drops the starter.</text>
+            <text x="272" y="274" fill="#7dd3fc" font-size="12" font-weight="bold" id="svgNoteTitle">SPP WIRING GUIDELINES:</text>
+            <text x="272" y="296" fill="#e2e8f0" font-size="11" id="svgNote1">• SPP ke R, Y, B wire incoming supply (contactor ke pehle) se jodein taaki voltage continuously monitor ho sake.</text>
+            <text x="272" y="316" fill="#e2e8f0" font-size="11" id="svgNote2">• SPP output contact ko starter coil hold aur OLR (95–96 NC) ke saath series mein lagayein. Sequence ulta ho toh koi 2 phase (jaise Y aur B) badlein.</text>
+            <text x="272" y="336" fill="#e2e8f0" font-size="11" id="svgNote3">• Chalati motor mein ek phase katne par winding se back-feed voltage aa sakti hai—SPP isse pakad kar starter trip karta hai.</text>
           </svg>
         </div>
       </div>
@@ -253,30 +248,30 @@
 
     <div id="tab-sppGuide" class="section">
       <div class="card">
-        <h2>3-Phase SPP Troubleshooting Table</h2>
+        <h2 id="guideHeading">3-Phase SPP Troubleshooting Table</h2>
         <table>
           <thead>
             <tr>
-              <th>Condition / Fault</th>
-              <th>What Happens</th>
-              <th>Field Check</th>
+              <th>Fault / Condition</th>
+              <th>Kya Hota Hai</th>
+              <th>Site Par Kya Check Karein</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>One phase fuse blows or drops</td>
-              <td>Single phasing occurs; motor draws high current on remaining two phases</td>
-              <td>SPP trips starter coil; check incoming R, Y, B voltages at SPP terminals.</td>
+              <td>Ek phase fuse ude ya voltage drop ho</td>
+              <td>Single phasing hoti hai aur baaki 2 phase par zyada current aata hai</td>
+              <td>SPP starter ko trip kar deta hai; incoming R, Y, B voltage check karein.</td>
             </tr>
             <tr>
               <td>Reverse Phase Sequence</td>
-              <td>Motor rotation reverses (dangerous for submersible/centrifugal pumps)</td>
-              <td>Phase-sequence SPPs block start; swap two incoming phase wires to restore R-Y-B.</td>
+              <td>Motor ulta ghoom sakti hai (pump/submersible ke liye nuksaan)</td>
+              <td>Sequence SPP start rokta hai; incoming mein 2 phase swap karke R-Y-B sahi karein.</td>
             </tr>
             <tr>
-              <td>Severe Voltage Imbalance</td>
-              <td>Unequal phase voltages cause rotor overheating</td>
-              <td>Check LT line/transformer tap voltage across R-Y, Y-B, and B-R.</td>
+              <td>Phase Voltage Imbalance</td>
+              <td>Teeno phase mein farq se motor garam ho sakti hai</td>
+              <td>R-Y, Y-B, aur B-R line voltage aur tap check karein.</td>
             </tr>
           </tbody>
         </table>
@@ -285,29 +280,50 @@
   </div>
 
   <script>
+    let lang = "en";
     const phases = { R: true, Y: true, B: true };
     let correctSeq = true;
 
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("backLink").textContent = isHi ? "← Portal par wapas (index.html)" : "← Back to All Circuits (index.html)";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "3-Phase SPP (Single Phasing Preventer) aur Starter Wiring"
+        : "3-Phase SPP (Single Phasing Preventer) & Starter Wiring";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Phase katne, reverse phase sequence (R-Y-B), aur voltage imbalance se bachav"
+        : "Phase Failure, Reverse Phase Sequence (R-Y-B) & Voltage Unbalance Protection with DOL / Star-Delta Starter";
+      document.getElementById("tab1Btn").textContent = isHi ? "1. SPP Simulator aur Wiring" : "1. SPP Fault Simulator & Wiring";
+      document.getElementById("tab2Btn").textContent = isHi ? "2. Site Faults aur Check" : "2. Site Faults & Commissioning";
+      document.getElementById("simHeading").textContent = isHi ? "3-Phase SPP Fault Simulator" : "Interactive 3-Phase SPP Simulator";
+      document.getElementById("lblPhase").textContent = isHi ? "Phase Status (R / Y / B)" : "Phase Status (R / Y / B)";
+      document.getElementById("lblSeq").textContent = isHi ? "Phase Sequence" : "Phase Sequence";
+      document.getElementById("lblPreset").textContent = isHi ? "Jaldishortcut Fault Test" : "Quick Fault Presets";
+      document.getElementById("preOk").textContent = isHi ? "Teeno Phase OK" : "Healthy 3-Phase";
+      document.getElementById("preLoss").textContent = isHi ? "Y Phase Band" : "Y Phase Loss";
+      document.getElementById("preRev").textContent = isHi ? "Ulta Sequence" : "Reverse Phase";
+      syncButtons();
+      evaluateSpp();
+    }
+
     function showTab(id, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + id).classList.add('active');
-      btn.classList.add('active');
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
     }
 
     function togglePhase(p) {
       phases[p] = !phases[p];
-      const btn = document.getElementById('p' + p);
-      btn.textContent = p + ': ' + (phases[p] ? '235V' : '0V (LOSS)');
-      btn.className = 'btn ' + (phases[p] ? 'ok' : 'err');
+      syncButtons();
       evaluateSpp();
     }
 
     function toggleSeq() {
       correctSeq = !correctSeq;
-      const btn = document.getElementById('seqBtn');
-      btn.textContent = 'Sequence: ' + (correctSeq ? 'R - Y - B (Correct)' : 'R - B - Y (Reversed)');
-      btn.className = 'btn ' + (correctSeq ? 'ok' : 'err');
+      syncButtons();
       evaluateSpp();
     }
 
@@ -330,51 +346,61 @@
     }
 
     function syncButtons() {
-      ['R', 'Y', 'B'].forEach(p => {
-        const btn = document.getElementById('p' + p);
-        btn.textContent = p + ': ' + (phases[p] ? '235V' : '0V (LOSS)');
-        btn.className = 'btn ' + (phases[p] ? 'ok' : 'err');
+      const isHi = lang === "hi";
+      ["R", "Y", "B"].forEach(p => {
+        const btn = document.getElementById("p" + p);
+        btn.textContent = p + ": " + (phases[p] ? "235V" : (isHi ? "0V (KAT GAYA)" : "0V (LOSS)"));
+        btn.className = "btn " + (phases[p] ? "ok" : "err");
       });
-      const seqBtn = document.getElementById('seqBtn');
-      seqBtn.textContent = 'Sequence: ' + (correctSeq ? 'R - Y - B (Correct)' : 'R - B - Y (Reversed)');
-      seqBtn.className = 'btn ' + (correctSeq ? 'ok' : 'err');
+      const seqBtn = document.getElementById("seqBtn");
+      seqBtn.textContent = (isHi ? "Sequence: " : "Sequence: ") + (correctSeq
+        ? (isHi ? "R - Y - B (Sahi)" : "R - Y - B (OK)")
+        : (isHi ? "R - B - Y (Ulta)" : "R - B - Y (Reversed)"));
+      seqBtn.className = "btn " + (correctSeq ? "ok" : "err");
     }
 
     function evaluateSpp() {
-      const missing = ['R', 'Y', 'B'].filter(p => !phases[p]);
-      const banner = document.getElementById('sppBanner');
-      const stateText = document.getElementById('sppStateText');
-      const reasonText = document.getElementById('sppReasonText');
-      const contactLabel = document.getElementById('sppContactLabel');
-      const outLine = document.getElementById('sppOutLine');
+      const isHi = lang === "hi";
+      const missing = ["R", "Y", "B"].filter(p => !phases[p]);
+      const banner = document.getElementById("sppBanner");
+      const stateText = document.getElementById("sppStateText");
+      const reasonText = document.getElementById("sppReasonText");
+      const contactLabel = document.getElementById("sppContactLabel");
+      const outLine = document.getElementById("sppOutLine");
 
-      document.getElementById('lineR').setAttribute('stroke', phases.R ? '#ef4444' : '#334155');
-      document.getElementById('lineY').setAttribute('stroke', phases.Y ? '#f59e0b' : '#334155');
-      document.getElementById('lineB').setAttribute('stroke', phases.B ? '#38bdf8' : '#334155');
+      document.getElementById("lineR").setAttribute("stroke", phases.R ? "#ef4444" : "#334155");
+      document.getElementById("lineY").setAttribute("stroke", phases.Y ? "#f59e0b" : "#334155");
+      document.getElementById("lineB").setAttribute("stroke", phases.B ? "#38bdf8" : "#334155");
 
       let healthy = true;
-      let reason = 'All 3 phases healthy in R-Y-B sequence.';
+      let reason = isHi
+        ? "Teeno phase (R-Y-B) sahi voltage aur sequence mein hain."
+        : "All 3 phases present in R-Y-B sequence.";
 
       if (missing.length > 0) {
         healthy = false;
-        reason = 'SINGLE PHASING / PHASE LOSS on ' + missing.join(', ') + '. Starter tripped!';
+        reason = isHi
+          ? `SINGLE PHASING: ${missing.join(", ")} phase nahi hai. Starter trip ho gaya!`
+          : `SINGLE PHASING / PHASE LOSS on ${missing.join(", ")}. Starter tripped!`;
       } else if (!correctSeq) {
         healthy = false;
-        reason = 'REVERSE PHASE SEQUENCE (R-B-Y) detected. Motor rotation reversed/blocked!';
+        reason = isHi
+          ? "REVERSE SEQUENCE (R-B-Y): Phase ulta hai, motor ulta chalne se bachane ke liye block kiya gaya."
+          : "REVERSE PHASE SEQUENCE (R-B-Y) detected. Motor rotation reversed/blocked!";
       }
 
       if (healthy) {
-        banner.className = 'spp-banner banner-ok';
-        stateText.textContent = 'SPP RELAY: HEALTHY — STARTER COIL PERMITTED';
-        contactLabel.textContent = 'COM ──► NO CLOSED (Coil OK)';
-        contactLabel.setAttribute('fill', '#4ade80');
-        outLine.setAttribute('stroke', '#22c55e');
+        banner.className = "spp-banner banner-ok";
+        stateText.textContent = isHi ? "SPP OK — STARTER CHAL SAKTA HAI" : "SPP RELAY: HEALTHY — STARTER PERMITTED";
+        contactLabel.textContent = "COM ──► NO CLOSED";
+        contactLabel.setAttribute("fill", "#4ade80");
+        outLine.setAttribute("stroke", "#22c55e");
       } else {
-        banner.className = 'spp-banner banner-trip';
-        stateText.textContent = 'SPP TRIPPED — STARTER BLOCKED';
-        contactLabel.textContent = 'COM ──► NO OPEN (Tripped)';
-        contactLabel.setAttribute('fill', '#f87171');
-        outLine.setAttribute('stroke', '#ef4444');
+        banner.className = "spp-banner banner-trip";
+        stateText.textContent = isHi ? "SPP TRIP — STARTER BAND" : "SPP TRIPPED — STARTER BLOCKED";
+        contactLabel.textContent = "COM ──► NO OPEN";
+        contactLabel.setAttribute("fill", "#f87171");
+        outLine.setAttribute("stroke", "#ef4444");
       }
       reasonText.textContent = reason;
     }
