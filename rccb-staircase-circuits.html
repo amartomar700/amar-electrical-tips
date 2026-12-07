@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated RCCB Earth Leakage & 2-Way Staircase Wiring</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-link, .lang-btn, .btn, .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .back-link { color: #38bdf8; }
+    .lang-btn { border-color: #38bdf8; }
+    .tab-btn.active { background: var(--accent-dark); border-color: #38bdf8; }
+    .btn.ok { background: #15803d; border-color: #4ade80; }
+    .btn.warn { background: #b45309; border-color: #fbbf24; }
+    .btn.trip { background: #b91c1c; border-color: #f87171; }
+    .btn.primary { background: var(--accent-dark); border-color: #38bdf8; }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.25rem; color: var(--accent); margin-bottom: 4px; }
+    header p { font-size: 0.86rem; color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      margin-left: auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(56,189,248,0.16);
+      color: #7dd3fc;
+      border: 1px solid #38bdf8;
+    }
+
+    .svg-stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .svg-stage.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      padding: 14px;
+      background: #060b16;
+    }
+
+    .fs-back-btn { display: none; margin-bottom: 10px; }
+    .svg-stage.fullscreen-mode .fs-back-btn { display: inline-block; }
+
+    svg {
+      width: 100%;
+      height: auto;
+      min-width: 820px;
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+    }
+
+    .flow {
+      stroke-dasharray: 10 7;
+      animation: flowAnim 0.85s linear infinite;
+    }
+    @keyframes flowAnim {
+      to { stroke-dashoffset: -17; }
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html" id="backLink">← Back to Portal (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
+    </div>
+
+    <header>
+      <h1 id="mainTitle">Animated RCCB Earth Leakage &amp; 2-Way Staircase Wiring</h1>
+      <p id="subTitle">Live Animated Current Balance (L &amp; N) Trip Logic &amp; 2-Way Switch Corridor Lighting</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab1" onclick="switchSec('rccb', this)">1. RCCB Earth Leakage Trip</button>
+      <button class="tab-btn" id="tab2" onclick="switchSec('stair', this)">2. 2-Way Staircase Wiring</button>
+    </div>
+
+    <div class="card">
+      <div class="sim-bar" id="ctrlBar"></div>
+
+      <div class="sim-bar">
+        <button class="btn" onclick="zoomBy(0.15)">Zoom +</button>
+        <button class="btn" onclick="zoomBy(-0.15)">Zoom -</button>
+        <button class="btn" onclick="resetZoom()">Reset Zoom</button>
+        <button class="btn primary" onclick="toggleFs()">⛶ Fullscreen</button>
+      </div>
+
+      <div class="svg-stage" id="svgStage">
+        <button class="btn warn fs-back-btn" onclick="toggleFs()">← Back from Fullscreen</button>
+
+        <!-- PANE 1: RCCB -->
+        <div class="pane active" id="pane-rccb">
+          <svg viewBox="0 0 920 320">
+            <rect x="25" y="42" width="150" height="92" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="100" y="68" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">230V SUPPLY</text>
+            <text x="100" y="92" fill="#ef4444" font-size="11" font-weight="bold" text-anchor="middle">Phase (L)</text>
+            <text x="100" y="114" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">Neutral (N)</text>
+
+            <rect x="235" y="42" width="225" height="92" rx="10" fill="#172033" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="347" y="68" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">RCCB / RCBO (30mA)</text>
+            <text id="rccbBalTxt" x="347" y="94" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">L &amp; N CURRENT BALANCED</text>
+            <text id="rccbStateTxt" x="347" y="116" fill="#cbd5e1" font-size="10" text-anchor="middle">CONTACTS: CLOSED (ON)</text>
+
+            <rect x="530" y="42" width="180" height="92" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+            <text x="620" y="68" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">APPLIANCE / GEYSER</text>
+            <text id="rccbLoadTxt" x="620" y="94" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">RUNNING NORMALLY</text>
+            <text id="rccbLeakTxt" x="620" y="116" fill="#94a3b8" font-size="10" text-anchor="middle">Earth Leakage: 0 mA</text>
+
+            <line id="rw1" x1="175" y1="85" x2="235" y2="85" stroke="#22c55e" stroke-width="3" class="flow"/>
+            <line id="rw2" x1="460" y1="85" x2="530" y2="85" stroke="#22c55e" stroke-width="3.5" class="flow"/>
+
+            <!-- Earth leakage path -->
+            <line id="rwLeak" x1="620" y1="134" x2="620" y2="165" stroke="#475569" stroke-width="2.5" stroke-dasharray="5 4"/>
+            <text x="630" y="154" fill="#f87171" font-size="10" font-weight="bold" id="svgEarthLbl">Earth Leakage Path</text>
+
+            <rect x="25" y="180" width="870" height="98" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="206" fill="#7dd3fc" font-size="11" font-weight="bold" id="rccbNoteHead">RCCB WORKING LOGIC:</text>
+            <text x="40" y="230" fill="#e2e8f0" font-size="11" id="rccbNote1">• Normal condition mein Phase (L) ka current aur Neutral (N) ka current barabar hota hai.</text>
+            <text x="40" y="252" fill="#e2e8f0" font-size="11" id="rccbNote2">• Agar body/earth mein leakage current (jaise 30mA se zyada) bahta hai, toh L aur N ka balance bigadte hi RCCB turant trip kar deta hai.</text>
+          </svg>
+        </div>
+
+        <!-- PANE 2: 2-WAY STAIRCASE -->
+        <div class="pane" id="pane-stair">
+          <svg viewBox="0 0 920 320">
+            <rect x="25" y="45" width="140" height="85" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="95" y="75" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">230V SUPPLY</text>
+            <text x="95" y="98" fill="#ef4444" font-size="11" text-anchor="middle">Phase to COM-1</text>
+
+            <!-- Switch 1 -->
+            <rect x="225" y="45" width="175" height="90" rx="10" fill="#172033" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="312" y="70" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">2-WAY SWITCH 1 (DOWN)</text>
+            <text id="sw1PosTxt" x="312" y="96" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">POSITION: TOP (T1)</text>
+            <text x="312" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">Traveller Wires: T1 &amp; T2</text>
+
+            <!-- Switch 2 -->
+            <rect x="460" y="45" width="175" height="90" rx="10" fill="#172033" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="547" y="70" fill="#7dd3fc" font-size="11" font-weight="bold" text-anchor="middle">2-WAY SWITCH 2 (UP)</text>
+            <text id="sw2PosTxt" x="547" y="96" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">POSITION: TOP (T1)</text>
+            <text x="547" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">COM-2 Goes to Lamp</text>
+
+            <!-- Lamp -->
+            <rect x="695" y="45" width="200" height="90" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="795" y="72" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">STAIR / CORRIDOR LAMP</text>
+            <text id="stairLampTxt" x="795" y="100" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">LAMP: ON</text>
+
+            <line id="swW1" x1="165" y1="88" x2="225" y2="88" stroke="#ef4444" stroke-width="3" class="flow"/>
+            <line id="swW2" x1="400" y1="88" x2="460" y2="88" stroke="#22c55e" stroke-width="3" class="flow"/>
+            <line id="swW3" x1="635" y1="88" x2="695" y2="88" stroke="#f59e0b" stroke-width="3.5" class="flow"/>
+
+            <rect x="25" y="180" width="870" height="98" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="206" fill="#7dd3fc" font-size="11" font-weight="bold" id="stairNoteHead">2-WAY WIRING RULE:</text>
+            <text x="40" y="230" fill="#e2e8f0" font-size="11" id="stairNote1">• Jab dono 2-way switch ek hi position (TOP-TOP ya BOTTOM-BOTTOM) mein hote hain, path poora hota hai aur lamp ON rehta hai.</text>
+            <text x="40" y="252" fill="#e2e8f0" font-size="11" id="stairNote2">• Kisi ek switch ko flip karne par lamp OFF ho jata hai aur doosre switch se phir ON ho jata hai.</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Developed by Amar Tomar | Contact: 8309642700 • Animated Electrical Reference
+  </footer>
+
+  <script>
+    let lang = "en";
+    let sec = "rccb";
+    let zoom = 1;
+
+    let leakageTrip = false;
+    let sw1Top = true;
+    let sw2Top = true;
+
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("backLink").textContent = isHi ? "← Portal par wapas (index.html)" : "← Back to Portal (index.html)";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "Animated RCCB Earth Leakage aur 2-Way Staircase Wiring"
+        : "Animated RCCB Earth Leakage & 2-Way Staircase Wiring";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Earth leakage trip logic aur 2-way staircase/corridor light ke animated diagrams"
+        : "Live Animated Current Balance (L & N) Trip Logic & 2-Way Switch Corridor Lighting";
+      document.getElementById("tab1").textContent = isHi ? "1. RCCB Earth Leakage Trip" : "1. RCCB Earth Leakage Trip";
+      document.getElementById("tab2").textContent = isHi ? "2. 2-Way Staircase Wiring" : "2. 2-Way Staircase Wiring";
+      renderSec();
+    }
+
+    function switchSec(id, btn) {
+      sec = id;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("pane-" + id).classList.add("active");
+      renderSec();
+    }
+
+    function zoomBy(d) {
+      zoom = Math.min(1.65, Math.max(0.75, +(zoom + d).toFixed(2)));
+      document.querySelectorAll("#svgStage svg").forEach(s => s.style.transform = `scale(${zoom})`);
+    }
+
+    function resetZoom() {
+      zoom = 1;
+      document.querySelectorAll("#svgStage svg").forEach(s => s.style.transform = "scale(1)");
+    }
+
+    function toggleFs() {
+      document.getElementById("svgStage").classList.toggle("fullscreen-mode");
+    }
+
+    function renderSec() {
+      const isHi = lang === "hi";
+      const bar = document.getElementById("ctrlBar");
+
+      if (sec === "rccb") {
+        bar.innerHTML = `
+          <button class="btn ${leakageTrip ? "trip" : "ok"}" onclick="leakageTrip=!leakageTrip; renderSec();">
+            ${leakageTrip ? (isHi ? "⚡ Earth Leakage TRIP (Reset RCCB)" : "⚡ Leakage Tripped (Reset)") : (isHi ? "Simulate 35mA Earth Leakage" : "Simulate 35mA Leakage")}
+          </button>
+          <span class="pill">${leakageTrip ? (isHi ? "RCCB TRIPPED (SAFE CUT)" : "RCCB TRIPPED (OFF)") : (isHi ? "RCCB NORMAL (CHALU)" : "RCCB NORMAL (ON)")}</span>
+        `;
+
+        const bal = document.getElementById("rccbBalTxt");
+        const st = document.getElementById("rccbStateTxt");
+        const ld = document.getElementById("rccbLoadTxt");
+        const lk = document.getElementById("rccbLeakTxt");
+        const rw1 = document.getElementById("rw1");
+        const rw2 = document.getElementById("rw2");
+        const rwLeak = document.getElementById("rwLeak");
+
+        if (leakageTrip) {
+          bal.textContent = isHi ? "L ≠ N IMBALANCE DETECTED" : "L ≠ N IMBALANCE DETECTED";
+          bal.setAttribute("fill", "#f87171");
+          st.textContent = isHi ? "CONTACTS: TRIPPED (OPEN)" : "CONTACTS: TRIPPED (OPEN)";
+          ld.textContent = isHi ? "POWER CUT (SAFE)" : "POWER CUT (SAFE)";
+          ld.setAttribute("fill", "#f87171");
+          lk.textContent = isHi ? "Leakage: 35 mA → Tripped!" : "Leakage: 35 mA → Tripped!";
+          lk.setAttribute("fill", "#f87171");
+          rw1.removeAttribute("class"); rw1.setAttribute("stroke", "#475569");
+          rw2.removeAttribute("class"); rw2.setAttribute("stroke", "#475569");
+          rwLeak.setAttribute("stroke", "#ef4444"); rwLeak.setAttribute("class", "flow");
+        } else {
+          bal.textContent = isHi ? "L AUR N CURRENT BARABAR" : "L & N CURRENT BALANCED";
+          bal.setAttribute("fill", "#4ade80");
+          st.textContent = isHi ? "CONTACTS: CLOSED (ON)" : "CONTACTS: CLOSED (ON)";
+          ld.textContent = isHi ? "NORMAL CHAL RAHA HAI" : "RUNNING NORMALLY";
+          ld.setAttribute("fill", "#4ade80");
+          lk.textContent = isHi ? "Earth Leakage: 0 mA" : "Earth Leakage: 0 mA";
+          lk.setAttribute("fill", "#94a3b8");
+          rw1.setAttribute("stroke", "#22c55e"); rw1.setAttribute("class", "flow");
+          rw2.setAttribute("stroke", "#22c55e"); rw2.setAttribute("class", "flow");
+          rwLeak.setAttribute("stroke", "#475569"); rwLeak.removeAttribute("class");
+        }
+      } else {
+        const lampOn = sw1Top === sw2Top;
+        bar.innerHTML = `
+          <button class="btn warn" onclick="sw1Top=!sw1Top; renderSec();">
+            ${isHi ? "Switch 1 (Neeche): " : "Switch 1 (Down): "}${sw1Top ? "TOP" : "BOTTOM"}
+          </button>
+          <button class="btn ok" onclick="sw2Top=!sw2Top; renderSec();">
+            ${isHi ? "Switch 2 (Upar): " : "Switch 2 (Up): "}${sw2Top ? "TOP" : "BOTTOM"}
+          </button>
+          <span class="pill">${lampOn ? (isHi ? "CORRIDOR LAMP: ON" : "CORRIDOR LAMP: ON") : (isHi ? "CORRIDOR LAMP: OFF" : "CORRIDOR LAMP: OFF")}</span>
+        `;
+
+        document.getElementById("sw1PosTxt").textContent = (isHi ? "STHITI: " : "POSITION: ") + (sw1Top ? "TOP (T1)" : "BOTTOM (T2)");
+        document.getElementById("sw2PosTxt").textContent = (isHi ? "STHITI: " : "POSITION: ") + (sw2Top ? "TOP (T1)" : "BOTTOM (T2)");
+
+        const lTxt = document.getElementById("stairLampTxt");
+        const swW2 = document.getElementById("swW2");
+        const swW3 = document.getElementById("swW3");
+
+        if (lampOn) {
+          lTxt.textContent = "LAMP: ON";
+          lTxt.setAttribute("fill", "#fbbf24");
+          swW2.setAttribute("stroke", "#22c55e"); swW2.setAttribute("class", "flow");
+          swW3.setAttribute("stroke", "#f59e0b"); swW3.setAttribute("class", "flow");
+        } else {
+          lTxt.textContent = "LAMP: OFF";
+          lTxt.setAttribute("fill", "#94a3b8");
+          swW2.setAttribute("stroke", "#475569"); swW2.removeAttribute("class");
+          swW3.setAttribute("stroke", "#475569"); swW3.removeAttribute("class");
+        }
+      }
+    }
+
+    renderSec();
+  </script>
+</body>
+</html>

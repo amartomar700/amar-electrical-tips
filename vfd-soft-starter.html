@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animated VFD & Soft Starter Wiring Simulator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-link, .lang-btn, .btn, .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .back-link { color: #38bdf8; }
+    .lang-btn { border-color: #38bdf8; }
+    .tab-btn.active { background: var(--accent-dark); border-color: #38bdf8; }
+    .btn.ok { background: #15803d; border-color: #4ade80; }
+    .btn.warn { background: #b45309; border-color: #fbbf24; }
+    .btn.off { background: #991b1b; border-color: #ef4444; }
+    .btn.primary { background: var(--accent-dark); border-color: #38bdf8; }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.25rem; color: var(--accent); margin-bottom: 4px; }
+    header p { font-size: 0.86rem; color: var(--muted); }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    input[type="range"] { accent-color: #38bdf8; cursor: pointer; }
+
+    .pill {
+      margin-left: auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(56,189,248,0.16);
+      color: #7dd3fc;
+      border: 1px solid #38bdf8;
+    }
+
+    .svg-stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow: auto;
+      position: relative;
+    }
+
+    .svg-stage.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      border-radius: 0;
+      padding: 14px;
+      background: #060b16;
+    }
+
+    .fs-back-btn { display: none; margin-bottom: 10px; }
+    .svg-stage.fullscreen-mode .fs-back-btn { display: inline-block; }
+
+    svg {
+      width: 100%;
+      height: auto;
+      min-width: 820px;
+      transform-origin: top left;
+      transition: transform 0.2s ease;
+    }
+
+    .flow {
+      stroke-dasharray: 10 7;
+      animation: flowAnim 0.85s linear infinite;
+    }
+    @keyframes flowAnim {
+      to { stroke-dashoffset: -17; }
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="back-link" href="index.html" id="backLink">← Back to Portal (index.html)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
+    </div>
+
+    <header>
+      <h1 id="mainTitle">Animated VFD &amp; Soft Starter Wiring Simulator</h1>
+      <p id="subTitle">Variable Frequency Drive (Hz Speed Control) &amp; Soft Starter Ramp Wiring with Digital Start/Stop</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab1" onclick="switchSec('vfd', this)">1. VFD (Frequency / RPM)</button>
+      <button class="tab-btn" id="tab2" onclick="switchSec('soft', this)">2. Soft Starter (Ramp)</button>
+    </div>
+
+    <div class="card">
+      <div class="sim-bar" id="ctrlBar"></div>
+
+      <div class="sim-bar">
+        <button class="btn" onclick="zoomBy(0.15)">Zoom +</button>
+        <button class="btn" onclick="zoomBy(-0.15)">Zoom -</button>
+        <button class="btn" onclick="resetZoom()">Reset Zoom</button>
+        <button class="btn primary" onclick="toggleFs()">⛶ Fullscreen</button>
+      </div>
+
+      <div class="svg-stage" id="svgStage">
+        <button class="btn warn fs-back-btn" onclick="toggleFs()">← Back from Fullscreen</button>
+
+        <!-- PANE 1: VFD -->
+        <div class="pane active" id="pane-vfd">
+          <svg viewBox="0 0 920 320">
+            <rect x="25" y="42" width="150" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="100" y="70" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">AC SUPPLY (50Hz)</text>
+            <text x="100" y="96" fill="#cbd5e1" font-size="11" text-anchor="middle">MCB → R, Y, B</text>
+
+            <rect x="245" y="42" width="235" height="95" rx="10" fill="#172033" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="362" y="68" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">VFD DRIVE (AC→DC→AC)</text>
+            <text id="vfdFreqTxt" x="362" y="94" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">OUTPUT: 50.0 Hz</text>
+            <text x="362" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">DI1 = Run/Stop | AI1 = Speed Pot</text>
+
+            <rect x="550" y="42" width="215" height="95" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="657" y="68" fill="#7dd3fc" font-size="12" font-weight="bold" text-anchor="middle">3-PHASE MOTOR (U, V, W)</text>
+            <text id="vfdRpmTxt" x="657" y="94" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">SPEED: ~1500 RPM</text>
+            <text x="657" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">Direct Screened Motor Cable</text>
+
+            <line id="vw1" x1="175" y1="88" x2="245" y2="88" stroke="#38bdf8" stroke-width="3"/>
+            <line id="vw2" x1="480" y1="88" x2="550" y2="88" stroke="#22c55e" stroke-width="3.5"/>
+
+            <rect x="25" y="175" width="870" height="98" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="202" fill="#7dd3fc" font-size="11" font-weight="bold" id="vfdNoteHead">VFD WIRING &amp; SITE RULE:</text>
+            <text x="40" y="226" fill="#e2e8f0" font-size="11" id="vfdNote1">• VFD ke output (U, V, W) aur motor ke beech kabhi contactor ya capacitor bank na lagayein.</text>
+            <text x="40" y="250" fill="#e2e8f0" font-size="11" id="vfdNote2">• Frequency (Hz) badalne ya ghatane par motor ki speed smooth ramp ke saath change hoti hai.</text>
+          </svg>
+        </div>
+
+        <!-- PANE 2: SOFT STARTER -->
+        <div class="pane" id="pane-soft">
+          <svg viewBox="0 0 920 320">
+            <rect x="25" y="42" width="150" height="90" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="100" y="70" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">3-PHASE SUPPLY</text>
+            <text x="100" y="96" fill="#cbd5e1" font-size="11" text-anchor="middle">R, Y, B (50Hz Fixed)</text>
+
+            <rect x="245" y="42" width="235" height="95" rx="10" fill="#172033" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="362" y="68" fill="#fbbf24" font-size="12" font-weight="bold" text-anchor="middle">SOFT STARTER (SCR / THYRISTOR)</text>
+            <text id="softVoltTxt" x="362" y="94" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">VOLTAGE: 100% (FULL RAMP)</text>
+            <text x="362" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">Fixed 50Hz • Smooth Start/Stop</text>
+
+            <rect x="550" y="42" width="215" height="95" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="2.5"/>
+            <text x="657" y="68" fill="#4ade80" font-size="12" font-weight="bold" text-anchor="middle">3-PHASE MOTOR</text>
+            <text id="softStateTxt" x="657" y="94" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">SMOOTH RUNNING</text>
+            <text x="657" y="118" fill="#94a3b8" font-size="10" text-anchor="middle">Low Mechanical Jerk</text>
+
+            <line id="sw1" x1="175" y1="88" x2="245" y2="88" stroke="#38bdf8" stroke-width="3"/>
+            <line id="sw2" x1="480" y1="88" x2="550" y2="88" stroke="#22c55e" stroke-width="3.5"/>
+
+            <rect x="25" y="175" width="870" height="98" rx="8" fill="#0f172a" stroke="#475569"/>
+            <text x="40" y="202" fill="#7dd3fc" font-size="11" font-weight="bold" id="softNoteHead">SOFT STARTER vs VFD:</text>
+            <text x="40" y="226" fill="#e2e8f0" font-size="11" id="softNote1">• Soft starter start/stop ke waqt voltage ramp karta hai (frequency 50Hz hi rehti hai), jabki VFD poori run mein Hz badal kar speed control karta hai.</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Developed by Amar Tomar | Contact: 8309642700 • Animated Electrical Reference
+  </footer>
+
+  <script>
+    let lang = "en";
+    let sec = "vfd";
+    let zoom = 1;
+
+    let vfdRun = true;
+    let vfdHz = 50;
+
+    let softRun = true;
+    let softRamp = 100;
+
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("backLink").textContent = isHi ? "← Portal par wapas (index.html)" : "← Back to Portal (index.html)";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "Animated VFD aur Soft Starter Wiring Simulator"
+        : "Animated VFD & Soft Starter Wiring Simulator";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Frequency speed control (VFD) aur smooth start/stop ramp (Soft Starter) ke animated diagrams"
+        : "Variable Frequency Drive (Hz Speed Control) & Soft Starter Ramp Wiring with Digital Start/Stop";
+      document.getElementById("tab1").textContent = isHi ? "1. VFD (Frequency / RPM)" : "1. VFD (Frequency / RPM)";
+      document.getElementById("tab2").textContent = isHi ? "2. Soft Starter (Ramp)" : "2. Soft Starter (Ramp)";
+      renderSec();
+    }
+
+    function switchSec(id, btn) {
+      sec = id;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+      document.getElementById("pane-" + id).classList.add("active");
+      renderSec();
+    }
+
+    function zoomBy(d) {
+      zoom = Math.min(1.65, Math.max(0.75, +(zoom + d).toFixed(2)));
+      document.querySelectorAll("#svgStage svg").forEach(s => s.style.transform = `scale(${zoom})`);
+    }
+
+    function resetZoom() {
+      zoom = 1;
+      document.querySelectorAll("#svgStage svg").forEach(s => s.style.transform = "scale(1)");
+    }
+
+    function toggleFs() {
+      document.getElementById("svgStage").classList.toggle("fullscreen-mode");
+    }
+
+    function renderSec() {
+      const isHi = lang === "hi";
+      const bar = document.getElementById("ctrlBar");
+
+      if (sec === "vfd") {
+        bar.innerHTML = `
+          <button class="btn ${vfdRun ? "ok" : "off"}" onclick="vfdRun=!vfdRun; renderSec();">
+            ${isHi ? "VFD Run: " : "VFD Run: "}${vfdRun ? "ON" : "STOP"}
+          </button>
+          <label style="font-size:0.82rem; color:var(--muted);">
+            ${isHi ? "Frequency (Hz)" : "Frequency (Hz)"}: <strong style="color:#fbbf24;">${vfdHz} Hz</strong>
+            <input type="range" min="10" max="60" value="${vfdHz}" oninput="vfdHz=parseInt(this.value,10); renderSec();" style="width:110px; vertical-align:middle;" />
+          </label>
+          <span class="pill">${vfdRun ? `${vfdHz} Hz • ~${Math.round(vfdHz * 30)} RPM` : (isHi ? "VFD STOP" : "VFD STOPPED")}</span>
+        `;
+
+        const freqTxt = document.getElementById("vfdFreqTxt");
+        const rpmTxt = document.getElementById("vfdRpmTxt");
+        const vw1 = document.getElementById("vw1");
+        const vw2 = document.getElementById("vw2");
+
+        vw1.setAttribute("stroke", "#38bdf8");
+        vw1.setAttribute("class", "flow");
+
+        if (vfdRun) {
+          freqTxt.textContent = `OUTPUT: ${vfdHz}.0 Hz`;
+          freqTxt.setAttribute("fill", "#fbbf24");
+          rpmTxt.textContent = (isHi ? "SPEED: ~" : "SPEED: ~") + Math.round(vfdHz * 30) + " RPM";
+          rpmTxt.setAttribute("fill", "#4ade80");
+          vw2.setAttribute("stroke", "#22c55e");
+          vw2.setAttribute("class", "flow");
+        } else {
+          freqTxt.textContent = isHi ? "OUTPUT: 0.0 Hz (STOP)" : "OUTPUT: 0.0 Hz (STOP)";
+          freqTxt.setAttribute("fill", "#94a3b8");
+          rpmTxt.textContent = isHi ? "SPEED: 0 RPM (BAND)" : "SPEED: 0 RPM (STOPPED)";
+          rpmTxt.setAttribute("fill", "#94a3b8");
+          vw2.setAttribute("stroke", "#475569");
+          vw2.removeAttribute("class");
+        }
+      } else {
+        bar.innerHTML = `
+          <button class="btn ${softRun ? "ok" : "off"}" onclick="softRun=!softRun; renderSec();">
+            ${isHi ? "Soft Starter: " : "Soft Starter: "}${softRun ? "ON" : "OFF"}
+          </button>
+          <label style="font-size:0.82rem; color:var(--muted);">
+            ${isHi ? "Start Ramp %" : "Ramp Level"}: <strong style="color:#fbbf24;">${softRamp}%</strong>
+            <input type="range" min="20" max="100" step="10" value="${softRamp}" oninput="softRamp=parseInt(this.value,10); renderSec();" style="width:110px; vertical-align:middle;" />
+          </label>
+          <span class="pill">${softRun ? (isHi ? `RAMP ${softRamp}% (50Hz)` : `RAMP ${softRamp}% (50Hz)`) : (isHi ? "SOFT STARTER OFF" : "SOFT STARTER OFF")}</span>
+        `;
+
+        const vTxt = document.getElementById("softVoltTxt");
+        const sTxt = document.getElementById("softStateTxt");
+        const sw1 = document.getElementById("sw1");
+        const sw2 = document.getElementById("sw2");
+
+        sw1.setAttribute("stroke", "#38bdf8");
+        sw1.setAttribute("class", "flow");
+
+        if (softRun) {
+          vTxt.textContent = `RAMP: ${softRamp}% (50Hz Fixed)`;
+          vTxt.setAttribute("fill", "#fbbf24");
+          sTxt.textContent = softRamp < 100
+            ? (isHi ? "SMOOTH RAMPING UP..." : "RAMPING UP...")
+            : (isHi ? "FULL VOLTAGE RUNNING" : "FULL VOLTAGE RUN");
+          sTxt.setAttribute("fill", "#4ade80");
+          sw2.setAttribute("stroke", "#22c55e");
+          sw2.setAttribute("class", "flow");
+        } else {
+          vTxt.textContent = isHi ? "OUTPUT: 0V (OFF)" : "OUTPUT: 0V (OFF)";
+          vTxt.setAttribute("fill", "#94a3b8");
+          sTxt.textContent = isHi ? "MOTOR BAND" : "MOTOR STOPPED";
+          sTxt.setAttribute("fill", "#94a3b8");
+          sw2.setAttribute("stroke", "#475569");
+          sw2.removeAttribute("class");
+        }
+      }
+    }
+
+    renderSec();
+  </script>
+</body>
+</html>
