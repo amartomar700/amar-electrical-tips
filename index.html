@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electrical Circuits & Simulators Portal — Amar Tomar</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1120;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+    .container { max-width: 1220px; margin: 0 auto; }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-tag {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: #7dd3fc;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .lang-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid #38bdf8;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    header h1 { font-size: 1.38rem; color: var(--accent); margin-bottom: 6px; }
+    header p { font-size: 0.9rem; color: var(--muted); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    .cat-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-btn.active { background: var(--accent-dark); border-color: #38bdf8; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .page-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .page-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+
+    .cat-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56,189,248,0.35);
+      margin-bottom: 8px;
+    }
+
+    .page-card h2 { font-size: 1.02rem; color: #f8fafc; margin-bottom: 6px; }
+    .page-card p { font-size: 0.84rem; color: var(--muted); }
+    .file-name { font-family: monospace; font-size: 0.76rem; color: #fbbf24; margin-top: 6px; }
+
+    .open-link {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent-dark);
+      color: #fff;
+      border: 1px solid #38bdf8;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .open-link:hover { background: #0369a1; }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand-tag" id="portalBadge">⚡ Electrical &amp; Solar Reference Portal</div>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 हिंदी mein dekhein</button>
+    </div>
+
+    <header>
+      <h1 id="mainTitle">Electrical Circuits, DBs &amp; Simulators Portal</h1>
+      <p id="subTitle">Standalone Animated Wiring Diagrams, Changeover &amp; CT Polarity Simulators, and Load Calculators</p>
+    </header>
+
+    <div class="filter-bar">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search circuit, DB, CT, timer, load..." oninput="renderCards()" />
+      <button class="cat-btn active" id="catAll" onclick="setCat('ALL', this)">All</button>
+      <button class="cat-btn" id="catStarter" onclick="setCat('STARTER', this)">Starters &amp; Relays</button>
+      <button class="cat-btn" id="catDb" onclick="setCat('DB', this)">DB &amp; Protection</button>
+      <button class="cat-btn" id="catSolar" onclick="setCat('SOLAR', this)">Solar &amp; Backup</button>
+      <button class="cat-btn" id="catCalc" onclick="setCat('CALC', this)">Sensors &amp; Load Calc</button>
+    </div>
+
+    <div class="grid" id="cardsGrid"></div>
+  </div>
+
+  <footer>
+    Developed by Amar Tomar | Contact: 8309642700 • Electrical &amp; Solar Engineering Reference
+  </footer>
+
+  <script>
+    let lang = "en";
+    let activeCat = "ALL";
+
+    const PAGES = [
+      {
+        file: "streetlight-timer-ldr.html",
+        cat: "CALC",
+        catEn: "Timer & Sensor",
+        catHi: "Timer aur Sensor",
+        titleEn: "Street Light Timer & LDR Contactor",
+        titleHi: "Street Light Timer aur LDR Contactor",
+        descEn: "Dusk-to-dawn LDR / digital timer relay driving street/compound light contactor.",
+        descHi: "Sham ko light ON aur subah OFF karne ka LDR / Timer contactor wiring aur simulator."
+      },
+      {
+        file: "apfc-panel-guide.html",
+        cat: "DB",
+        catEn: "APFC & CT",
+        catHi: "APFC aur CT",
+        titleEn: "APFC Panel & CT Polarity (S1/S2)",
+        titleHi: "APFC Panel aur CT Polarity (S1/S2)",
+        descEn: "Capacitor step switching, inductive load control, and S1/S2 CT polarity check.",
+        descHi: "Capacitor step switching, inductive load aur S1/S2 CT polarity check simulator."
+      },
+      {
+        file: "star-delta-starter.html",
+        cat: "STARTER",
+        catEn: "Starter & Timer",
+        catHi: "Starter aur Timer",
+        titleEn: "3-Phase Star-Delta Starter & Timer",
+        titleHi: "3-Phase Star-Delta Starter aur Timer",
+        descEn: "Star run → on-delay timer → Delta changeover with interlock & OLR (95–96).",
+        descHi: "Pehle Star mein run, timer ke baad Delta mein changeover, interlock aur OLR check."
+      },
+      {
+        file: "four-pole-changeover.html",
+        cat: "SOLAR",
+        catEn: "Changeover",
+        catHi: "Changeover",
+        titleEn: "4-Pole Changeover & Neutral Switching",
+        titleHi: "4-Pole Changeover aur Neutral Switching",
+        descEn: "R, Y, B + Neutral (N) transfer between Grid Mains and DG/Backup with interlock.",
+        descHi: "Grid Mains aur DG/Backup ke beech R, Y, B ke saath Neutral (N) bhi clean switch karna."
+      },
+      {
+        file: "inverter-ups-bypass.html",
+        cat: "SOLAR",
+        catEn: "Inverter & Bypass",
+        catHi: "Inverter aur Bypass",
+        titleEn: "Inverter / UPS Charging & Manual Bypass",
+        titleHi: "Inverter / UPS Charging aur Manual Bypass",
+        descEn: "230V mains charging, battery backup, and maintenance manual bypass routing.",
+        descHi: "Mains charging, battery backup aur kharabi/maintenance ke liye manual bypass."
+      },
+      {
+        file: "solar-grid-changeover.html",
+        cat: "SOLAR",
+        catEn: "Solar & Grid",
+        catHi: "Solar aur Grid",
+        titleEn: "Solar Inverter & Grid Changeover (CTs)",
+        titleHi: "Solar Inverter aur Grid Changeover (CTs)",
+        descEn: "Solar generation meter + CT and grid supply + CT feeding load via changeover.",
+        descHi: "Solar inverter + gen meter + CT aur grid supply + CT se changeover load transfer."
+      },
+      {
+        file: "electrical-load-calculator.html",
+        cat: "CALC",
+        catEn: "Load Calculator",
+        catHi: "Load Calculator",
+        titleEn: "1P+N, 3P+N & 3P Load Calculator",
+        titleHi: "1P+N, 3P+N aur 3P Load Calculator",
+        descEn: "Per-load W/kW/HP, voltage, PF, total kW/kVA/Amperes, MCB size & report.",
+        descHi: "Har load ka W/kW/HP, voltage, PF, kul kW/kVA/Ampere, MCB size aur report."
+      },
+      {
+        file: "ct-polarity-changeover.html",
+        cat: "SOLAR",
+        catEn: "200 kW CT Animated",
+        catHi: "200 kW CT Animated",
+        titleEn: "200 kW Solar & MSEB Animated CT Simulator",
+        titleHi: "200 kW Solar aur MSEB Animated CT Simulator",
+        descEn: "Animated CT-Solar & CT-MSEB arrow/S1-S2 polarity, zoom & fullscreen.",
+        descHi: "Animated CT-Solar aur CT-MSEB direction/S1-S2 polarity, zoom aur fullscreen."
+      },
+      {
+        file: "reverse-forward-starter.html",
+        cat: "STARTER",
+        catEn: "Starter & Interlock",
+        catHi: "Starter aur Interlock",
+        titleEn: "3-Phase Reverse-Forward Starter",
+        titleHi: "3-Phase Reverse-Forward Starter",
+        descEn: "Animated KM1 (Forward) & KM2 (Reverse) phase swap with NC/mechanical interlock.",
+        descHi: "Animated KM1 (Forward) aur KM2 (Reverse) phase swap aur safety interlock."
+      },
+      {
+        file: "float-switch-pump.html",
+        cat: "STARTER",
+        catEn: "Level Control",
+        catHi: "Level Control",
+        titleEn: "Float Switch Tank Pump Control",
+        titleHi: "Float Switch Tank Pump Control",
+        descEn: "Animated 3-wire float switch (COM, NO, NC) tank fill control for hard water.",
+        descHi: "Animated 3-wire float switch (COM, NO, NC) se tank pump ON/OFF control."
+      },
+      {
+        file: "pir-motion-light.html",
+        cat: "CALC",
+        catEn: "Motion Sensor",
+        catHi: "Motion Sensor",
+        titleEn: "PIR Motion Sensor & Auto Light Contactor",
+        titleHi: "PIR Motion Sensor aur Auto Light Contactor",
+        descEn: "Animated PIR movement sensing + delay driving corridor/parking light contactor.",
+        descHi: "Animated PIR motion sensor aur time delay se corridor/parking light switching."
+      },
+      {
+        file: "voltage-sequence-relay.html",
+        cat: "STARTER",
+        catEn: "Protection Relay",
+        catHi: "Protection Relay",
+        titleEn: "3-Phase Voltage & Phase Sequence Relay",
+        titleHi: "3-Phase Voltage aur Phase Sequence Relay",
+        descEn: "Animated under/over voltage and R-Y-B vs R-B-Y sequence trip protection.",
+        descHi: "Animated under/over voltage aur ulte phase sequence (R-B-Y) par trip protection."
+      },
+      {
+        file: "dc24-smps-ups.html",
+        cat: "SOLAR",
+        catEn: "24V DC Backup",
+        catHi: "24V DC Backup",
+        titleEn: "24V DC SMPS & Battery Backup UPS",
+        titleHi: "24V DC SMPS aur Battery Backup UPS",
+        descEn: "Animated 230V AC charging and zero-break 24V DC backup for PLC/fire/access.",
+        descHi: "Animated 230V charging aur bina rukawat 24V DC battery backup control panels ke liye."
+      },
+      {
+        file: "single-phase-db.html",
+        cat: "DB",
+        catEn: "Single-Phase DB",
+        catHi: "Single-Phase DB",
+        titleEn: "Single-Phase Distribution Board (SPN DB)",
+        titleHi: "Single-Phase Distribution Board (SPN DB)",
+        descEn: "Animated 230V incomer, RCCB (30mA), Neutral link & SP MCBs for home/office.",
+        descHi: "Animated 230V incomer, RCCB (30mA), Neutral bar aur SP MCBs se circuit distribution."
+      },
+      {
+        file: "three-phase-db.html",
+        cat: "DB",
+        catEn: "Three-Phase DB",
+        catHi: "Three-Phase DB",
+        titleEn: "Three-Phase Distribution Board (TPN DB)",
+        titleHi: "Three-Phase Distribution Board (TPN DB)",
+        descEn: "Animated 4-pole incomer, R-Y-B busbars, neutral balance & 3P/1P outgoing MCBs.",
+        descHi: "Animated 4-pole incomer, R-Y-B busbars, load balance aur 3P/1P outgoing MCBs."
+      },
+      {
+        file: "db-meter-fuse-rccb-mcb-spd.html",
+        cat: "DB",
+        catEn: "Complete DB + SPD",
+        catHi: "Complete DB + SPD",
+        titleEn: "DB with Energy Meter, Fuse, RCCB, MCB & SPD",
+        titleHi: "DB with Energy Meter, Fuse, RCCB, MCB aur SPD",
+        descEn: "Animated meter, fuse, surge protection device (SPD), RCCB & outgoing MCBs.",
+        descHi: "Animated energy meter, fuse, surge arrester (SPD), RCCB aur outgoing MCBs."
+      }
+    ];
+
+    function toggleLang() {
+      lang = lang === "en" ? "hi" : "en";
+      const isHi = lang === "hi";
+      document.getElementById("langBtn").textContent = isHi ? "🌐 View in English" : "🌐 हिंदी mein dekhein";
+      document.getElementById("mainTitle").textContent = isHi
+        ? "Electrical Circuits, DBs aur Simulators Portal"
+        : "Electrical Circuits, DBs & Simulators Portal";
+      document.getElementById("subTitle").textContent = isHi
+        ? "Animated Wiring Diagrams, Changeover aur CT Polarity Simulators, aur Load Calculators"
+        : "Standalone Animated Wiring Diagrams, Changeover & CT Polarity Simulators, and Load Calculators";
+      document.getElementById("searchInput").placeholder = isHi
+        ? "Circuit, DB, CT, timer, load khojein..."
+        : "Search circuit, DB, CT, timer, load...";
+      document.getElementById("catAll").textContent = isHi ? "Sabhi" : "All";
+      document.getElementById("catStarter").textContent = isHi ? "Starters & Relays" : "Starters & Relays";
+      document.getElementById("catDb").textContent = isHi ? "DB & Protection" : "DB & Protection";
+      document.getElementById("catSolar").textContent = isHi ? "Solar & Backup" : "Solar & Backup";
+      document.getElementById("catCalc").textContent = isHi ? "Sensors & Load Calc" : "Sensors & Load Calc";
+      renderCards();
+    }
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCards();
+    }
+
+    function renderCards() {
+      const isHi = lang === "hi";
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const filtered = PAGES.filter(p => {
+        const matchCat = activeCat === "ALL" || p.cat === activeCat;
+        const hay = `${p.file} ${p.titleEn} ${p.titleHi} ${p.descEn} ${p.descHi}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById("cardsGrid").innerHTML = filtered.map(p => `
+        <div class="page-card">
+          <div>
+            <span class="cat-pill">${isHi ? p.catHi : p.catEn}</span>
+            <h2>${isHi ? p.titleHi : p.titleEn}</h2>
+            <p>${isHi ? p.descHi : p.descEn}</p>
+            <div class="file-name">${p.file}</div>
+          </div>
+          <a class="open-link" href="${p.file}">${isHi ? "Page Kholein →" : "Open Circuit →"}</a>
+        </div>
+      `).join("");
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
